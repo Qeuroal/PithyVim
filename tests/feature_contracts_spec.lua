@@ -253,6 +253,13 @@ describe("custom feature contracts", function()
     contains("lua/pithyvim/plugins/extras/ai/sidekick.lua", { "completions limit reached", "require(\"sidekick.nes\").disable()", "if not notified" })
   end)
 
+  it("binds Sidekick suggestion clearing in Normal mode with Esc clearing disabled", function()
+    contains("lua/pithyvim/plugins/extras/ai/sidekick.lua", {
+      "clear = { esc = false }",
+      '"<leader>C", "<cmd>Sidekick nes clear<cr>", mode = "n"',
+    })
+  end)
+
   it("keeps Markdown, Jupyter, Python, and TeX contracts", function()
     contains("lua/pithyvim/plugins/util.lua", { "Snacks.image.setup()", "snacks.toggle({", "conceal_lines = nil", "enabled = false", "force = false", "math = { enabled = false }", "<leader>ti", "<leader>tm" })
     contains("lua/pithyvim/plugins/treesitter.lua", { "tree-sitter", "0, 26, 1", 'table.insert(opts.ensure_installed, "latex")' })

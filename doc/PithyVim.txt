@@ -295,6 +295,10 @@ Copilot attaches to all filetypes except sensitive filenames containing
 `cookie`, `.env`, `token`, `secret`, `credential`, or `config` patterns.
 Blink Copilot settings are merged with existing completion providers.
 
+With the Sidekick extra enabled, press `<leader>C` in Normal mode to clear
+the current next edit suggestion (NES). Clearing suggestions with `<Esc>`
+is disabled by default.
+
 When Sidekick reports `Completions limit reached`, PithyVim disables Sidekick
 NES and shows a single warning instead of repeatedly reporting the same error.
 
