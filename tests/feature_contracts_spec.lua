@@ -143,6 +143,7 @@ describe("custom feature contracts", function()
     contains("lua/pithyvim/config/keymaps.lua", {
       "<leader>ll",
       "<leader>le",
+      'map("n", "<leader>sL", function() PithyVim.news.changelog() end',
       "<leader>fy",
       "<leader>fY",
       "<leader>cE",

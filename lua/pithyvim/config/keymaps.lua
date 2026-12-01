@@ -245,7 +245,9 @@ map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
 map("n", "<leader>uI", function() vim.treesitter.inspect_tree() vim.api.nvim_input("I") end, { desc = "Inspect Tree" })
 
 -- PithyVim Changelog
-map("n", "<leader>L", function() PithyVim.news.changelog() end, { desc = "PithyVim Changelog" })
+--{{{> Qeuroal
+map("n", "<leader>sL", function() PithyVim.news.changelog() end, { desc = "PithyVim Changelog" })
+--<}}}
 
 -- floating terminal
 map("n", "<leader>ft", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })

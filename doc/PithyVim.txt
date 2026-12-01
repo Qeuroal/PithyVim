@@ -147,6 +147,7 @@ also shown by `:LazyExtras` and WhichKey.
     <C-s>                 Save without leaving the current mode
     <leader>ll             Open Lazy
     <leader>le             Open LazyExtras
+    <leader>sL             Open the PithyVim changelog
     <leader>fy             Copy the current file path
     <leader>fY             Copy the current directory path
     <leader>cE             Show effective EditorConfig rules and files

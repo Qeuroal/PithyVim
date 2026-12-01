@@ -18,6 +18,7 @@
 - **Haskell.** Haskell extra 交由 haskell-tools 启动 HLS, 并移除了 Mason 的 HLS 自动安装项. 如果还没有 HLS, 请先安装与项目 GHC 版本匹配的 HLS. 若另有启动 HLS 的自定义配置, 请交由 haskell-tools 统一启动.
 - **Git hunk 预览.** 要继续使用行内预览, 请改按 `<leader>ghP`. `<leader>ghp` 现在打开浮窗预览.
 - **Sidekick.** 以往用 `<Esc>` 清除编辑建议的用户, 请改用 Normal 模式的 `<leader>C`.
+- **变更日志.** 以往用 `<leader>L` 打开变更日志的用户, 请改按 `<leader>sL`.
 - **分屏.** 若要保留向下和向右打开分屏的行为, 在个人选项中设置 `vim.opt.splitbelow = true` 和 `vim.opt.splitright = true`.
 
 ## 1.x
