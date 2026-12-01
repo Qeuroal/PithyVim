@@ -10,7 +10,7 @@ local toggle = {}; function toggle:map() return self end
 Snacks = { toggle = setmetatable({}, { __index = function() return function() return toggle end end }) }
 PithyVim = {
   safe_keymap_set = function(mode, lhs, rhs, opts)
-    if lhs == "<leader>uj" then vim.keymap.set(mode, lhs, rhs, opts) end
+    if lhs == "<leader>uJ" then vim.keymap.set(mode, lhs, rhs, opts) end
   end,
   format = { snacks_toggle = function() return toggle end },
 }
@@ -41,7 +41,7 @@ local notifications = {}
 vim.notify = function(message, level)
   notifications[#notifications + 1] = { message = message, level = level }
 end
-vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Space>uj", true, false, true), "xt", false)
+vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Space>uJ", true, false, true), "xt", false)
 assert(#notifications == 1, "missing success notification")
 assert(notifications[1].message == "Cleared all jumplists and overwrote ShaDa")
 assert(notifications[1].level == vim.log.levels.INFO)
@@ -59,7 +59,7 @@ vim.cmd("rshada!")
 assert_empty()
 assert(vim.fn.getreg("a") == "updated register", "register was not saved")
 vim.o.shadafile = DIRECTORY
-local ok = pcall(vim.fn.maparg(" uj", "n", false, true).callback)
+local ok = pcall(vim.fn.maparg(" uJ", "n", false, true).callback)
 assert(not ok, "expected ShaDa write failure")
 assert(#notifications == 1, "success notification shown after write failure")
 vim.o.shadafile = "NONE"

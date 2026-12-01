@@ -174,6 +174,7 @@
 
 ### 破坏性变更
 
+- 清空跳转列表并重写 ShaDa 的快捷键从 `<leader>uj` 改为 `<leader>uJ`.
 - 打开 PithyVim 变更日志的快捷键从 `<leader>L` 改为 `<leader>sL`.
 - Sidekick 默认将清除编辑建议的按键从 `<Esc>` 改为 Normal 模式的 `<leader>C`. [`754f039`](https://github.com/Qeuroal/PithyVim/commit/754f039e41d316ce73a5feb4a13ad80d77939848)
 - Git hunk 的行内预览改用 `<leader>ghP`. `<leader>ghp` 改为在光标上方打开圆角浮窗. [`a69e3e4`](https://github.com/Qeuroal/PithyVim/commit/a69e3e44bd856308bb55423a1f03f1388b6cd55c) · [`dbe894b`](https://github.com/Qeuroal/PithyVim/commit/dbe894bcb7021eb2be011131e4136553a8a3edd0)

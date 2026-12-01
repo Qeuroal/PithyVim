@@ -61,7 +61,7 @@ map({ "i", "n", "s" }, "<esc>", function()
 end, { expr = true, desc = "Escape and Clear hlsearch" })
 
 --{{{> Qeuroal
-map("n", "<leader>uj", function()
+map("n", "<leader>uJ", function()
   vim.cmd("tabdo windo clearjumps")
   vim.cmd("wshada!")
   vim.notify("Cleared all jumplists and overwrote ShaDa", vim.log.levels.INFO)

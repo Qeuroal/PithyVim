@@ -19,6 +19,7 @@
 - **Git hunk 预览.** 要继续使用行内预览, 请改按 `<leader>ghP`. `<leader>ghp` 现在打开浮窗预览.
 - **Sidekick.** 以往用 `<Esc>` 清除编辑建议的用户, 请改用 Normal 模式的 `<leader>C`.
 - **变更日志.** 以往用 `<leader>L` 打开变更日志的用户, 请改按 `<leader>sL`.
+- **跳转列表.** 以往用 `<leader>uj` 清空跳转列表的用户, 请改按 `<leader>uJ`.
 - **分屏.** 若要保留向下和向右打开分屏的行为, 在个人选项中设置 `vim.opt.splitbelow = true` 和 `vim.opt.splitright = true`.
 
 ## 1.x
