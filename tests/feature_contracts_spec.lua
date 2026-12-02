@@ -104,11 +104,13 @@ describe("custom feature contracts", function()
     })
   end)
 
-  it("keeps text autocmds and case conversion commands", function()
-    contains("lua/pithyvim/config/autocmds.lua", {
-      "vim.opt_local.spell = false",
+  it("keeps text autocmds and commands", function()
+    contains("lua/pithyvim/config/autocmds.lua", { "vim.opt_local.spell = false" })
+    contains("lua/pithyvim/config/commands.lua", {
       "CamelToSnake",
       "SnakeToCamel",
+      "HalfwidthPunctuation",
+      'range = true, desc = "Convert fullwidth punctuation on selected lines"',
     })
   end)
 

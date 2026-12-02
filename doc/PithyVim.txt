@@ -99,7 +99,7 @@ that target before using it because it changes branches and remote state.
 FILE STRUCTURE                                        *PithyVim-file-structure*
 
     init.lua                         Entry point
-    lua/pithyvim/config/              Options, autocmds, keymaps, setup
+    lua/pithyvim/config/              Options, autocmds, keymaps, commands, setup
     lua/pithyvim/plugins/             Core plugin specifications
     lua/pithyvim/plugins/extras/      Optional language and feature specs
     lua/pithyvim/util/                Shared helpers and plugin utilities
@@ -135,8 +135,28 @@ precedence, and `autoindent` remains enabled.
   `indent-heuristic`.
 - Markdown, text, TeX, Typst, and Git commit buffers wrap without spell check.
 
-`CamelToSnake` and `SnakeToCamel` are range commands for converting selected
-lines.  `PITHYVIM_CACHE_DIR` can override the cache directory used by helpers.
+`PITHYVIM_CACHE_DIR` can override the cache directory used by helpers.
+
+                                              *:PithyVim-CamelToSnake*
+`:CamelToSnake` converts camelCase to snake_case on the current line or a
+line range.
+
+                                              *:PithyVim-SnakeToCamel*
+`:SnakeToCamel` converts snake_case to camelCase on the current line or a
+line range.
+
+                                      *:PithyVim-HalfwidthPunctuation*
+`:HalfwidthPunctuation` converts common fullwidth punctuation to ASCII on the
+current line or a line range. Use `:'<,'>HalfwidthPunctuation` for selected
+lines or `:%HalfwidthPunctuation` for the entire buffer. It inserts a space after
+each replacement when followed by non-whitespace. It preserves existing Unicode
+whitespace, keeps repeated ellipses and dashes together, and leaves the
+ideographic comma (`、`) unchanged.
+
+PithyVim loads its commands before the user's `lua/config/commands.lua`.
+Set `defaults.commands = false` in the PithyVim plugin options to skip the
+built-in text commands, including `:CamelToSnake`, `:SnakeToCamel`, and
+`:HalfwidthPunctuation`.
 
 
 KEYMAPS                                                    *PithyVim-keymaps*
