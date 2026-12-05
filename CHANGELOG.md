@@ -152,6 +152,7 @@
 
 ### 功能
 
+- 新增 `:FullwidthPunctuation`, 在当前行或指定行范围内将半角标点转为全角, 并删除转换后标点紧随的空白.
 - 新增 `:HalfwidthPunctuation`, 转换当前行或指定行范围内的全角标点, 包括直角引号、括号、省略号和破折号. 保留顿号, 已有空白或位于行尾时不补空格.
 - `:CamelToSnake` 和 `:SnakeToCamel` 与其他文本命令一起注册, 由 `defaults.commands` 控制.
 - Markdown 和 LuaSnip extra 新增 `tsep` 和 `trow`, 可根据上一行生成表格分隔行和数据行, 并用 `<Tab>` 切换单元格. [`ba2b5da`](https://github.com/Qeuroal/PithyVim/commit/ba2b5da32b7fb5d957fcea486b22f1925a90a313)

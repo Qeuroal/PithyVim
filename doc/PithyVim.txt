@@ -174,10 +174,17 @@ The command uses the following fullwidth-to-ASCII mappings: >
 	｀	`		｜	|		～	~
 <
 
+                                       *:PithyVim-FullwidthPunctuation*
+`:FullwidthPunctuation` converts ASCII punctuation to fullwidth on the
+current line or a line range and removes whitespace immediately after each
+converted mark. A period becomes `。`, or `．` between digits. For example,
+`Hello, world!` becomes `Hello，world！`. Use `:%FullwidthPunctuation` for
+the entire buffer.
+
 PithyVim loads its commands before the user's `lua/config/commands.lua`.
 Set `defaults.commands = false` in the PithyVim plugin options to skip the
-built-in text commands, including `:CamelToSnake`, `:SnakeToCamel`, and
-`:HalfwidthPunctuation`.
+built-in text commands, including `:CamelToSnake`, `:SnakeToCamel`,
+`:HalfwidthPunctuation`, and `:FullwidthPunctuation`.
 
 
 KEYMAPS                                                    *PithyVim-keymaps*
