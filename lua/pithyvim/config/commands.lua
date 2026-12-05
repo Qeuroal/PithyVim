@@ -80,15 +80,29 @@ local halfwidth_punctuation = {
 }
 
 local whitespace = vim.regex([=[^[[:space:]\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]]=])
+local digit = vim.regex("^[0-9０-９]")
+local space_after = "，。．？！：；"
+local no_space_before = ",.?!:;)]}>，。．！？：；）】］｝》〉〕」』”’＞…—、"
+
+local function needs_space(character, previous_character, next_character)
+  if not next_character
+    or not space_after:find(character, 1, true)
+    or whitespace:match_str(next_character)
+    or no_space_before:find(next_character, 1, true)
+  then
+    return false
+  end
+  local numeric_separator = character == "．" or character == "，" or character == "："
+  local between_digits = previous_character and digit:match_str(previous_character) and digit:match_str(next_character)
+  return not (numeric_separator and between_digits)
+end
 
 local function to_halfwidth_punctuation(text)
   local characters = vim.fn.split(text, "\\zs")
   for index, character in ipairs(characters) do
     local replacement = halfwidth_punctuation[character]
     if replacement then
-      local next_character = characters[index + 1]
-      local continues_punctuation = next_character == character and (character == "…" or character == "—")
-      if next_character and not continues_punctuation and not whitespace:match_str(next_character) then
+      if needs_space(character, characters[index - 1], characters[index + 1]) then
         replacement = replacement .. " "
       end
       characters[index] = replacement

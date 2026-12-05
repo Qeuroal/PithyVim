@@ -148,10 +148,31 @@ line range.
                                       *:PithyVim-HalfwidthPunctuation*
 `:HalfwidthPunctuation` converts common fullwidth punctuation to ASCII on the
 current line or a line range. Use `:'<,'>HalfwidthPunctuation` for selected
-lines or `:%HalfwidthPunctuation` for the entire buffer. It inserts a space after
-each replacement when followed by non-whitespace. It preserves existing Unicode
-whitespace, keeps repeated ellipses and dashes together, and leaves the
-ideographic comma (`、`) unchanged.
+lines or `:%HalfwidthPunctuation` for the entire buffer. Only conversions to
+`, . ? ! : ;` can add a space. Spaces are skipped at end of line, before
+existing whitespace or adjacent punctuation, and inside numbers. The
+ideographic comma (`、`) is preserved.
+
+The command uses the following fullwidth-to-ASCII mappings: >
+	In	Out		In	Out		In	Out
+	，	,		。	.		．	.
+	！	!		？	?		：	:
+	；	;		（	(		）	)
+	【	[		】	]		［	[
+	］	]		｛	{		｝	}
+	“	"		”	"		‘	'
+	’	'		《	<		》	>
+	〈	<		〉	>		〔	[
+	〕	]		「	"		」	"
+	『	'		』	'		…	...
+	—	-		＂	"		＇	'
+	＜	<		＞	>		＃	#
+	＄	$		％	%		＆	&
+	＊	*		＋	+		－	-
+	／	/		＝	=		＠	@
+	＼	\		＾	^		＿	_
+	｀	`		｜	|		～	~
+<
 
 PithyVim loads its commands before the user's `lua/config/commands.lua`.
 Set `defaults.commands = false` in the PithyVim plugin options to skip the

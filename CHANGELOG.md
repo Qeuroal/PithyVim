@@ -164,6 +164,7 @@
 
 ### 修复
 
+- `:HalfwidthPunctuation` 只在转换结果为 `, . ? ! : ;` 中的字符时按需补空格. 连续标点和数字内部的分隔符保持紧邻.
 - C/C++ 的 `cindent` 改由 Neovim 内置的文件类型缩进脚本启用. [`088ed83`](https://github.com/Qeuroal/PithyVim/commit/088ed83117f984a161591f270ec301b3002066a3) · [`fe10543`](https://github.com/Qeuroal/PithyVim/commit/fe10543cf7d842783c305d952ce2c6d30fc4e54a)
 - Markdown lint 从 Neovim 配置目录读取规则, 并通过标准输入检查当前缓冲区. [`1ca3e50`](https://github.com/Qeuroal/PithyVim/commit/1ca3e50c91ea5b75c5424cfe9110e37a5eb09f40)
 - 切换 Snacks 图片或公式渲染时刷新当前标签页的所有可见分屏. [`18f9eb6`](https://github.com/Qeuroal/PithyVim/commit/18f9eb620451de1e26a27a1b4894909372d9cf1b)
