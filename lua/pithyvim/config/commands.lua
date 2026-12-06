@@ -124,18 +124,70 @@ end, { range = true, desc = "Convert fullwidth punctuation on selected lines" })
 --<}}}
 
 --{{{> Qeuroal
+local protected_patterns = {
+  "^%s*[-+*]%s+%[[ xX%-]%]%s+",
+  "^%s*[-+*]%s+",
+  "^%s*%d+[.)]%s+",
+  "^%s*#+%s+",
+  "^%s*>%s*",
+  "(`+)[^`].-%1",
+  "!?%b[]%b()",
+  "!?%b[]%b[]",
+  "%*%*[^*]+%*%*",
+  "%*[^*]+%*",
+}
+
+local technical_patterns = {
+  "[%a][%w+%.%-]*://[%w%%_~:/?#@!$&'*+,;=.%-]+",
+  "[%w_.+%-]+@[%w_.%-]+",
+  "~?[/\\]?[%w_.%-]+[/\\][%w_.%-%/\\]+",
+  "[%w_%-]+%.[%w_%-]+%.[%w_.%-]+",
+  "%f[%w]v%d+%.[%d.]+",
+}
+
+local function protected_columns(text)
+  local columns = {}
+  for _, patterns in ipairs({ protected_patterns, technical_patterns }) do
+    for _, pattern in ipairs(patterns) do
+      local start = 1
+      while start <= #text do
+        local first, last = text:find(pattern, start)
+        if not first then break end
+        start = last + 1
+        if patterns == technical_patterns then
+          last = last - #(text:sub(first, last):match("[.,;:!?]+$") or "")
+        end
+        for column = first, last do
+          columns[column] = true
+        end
+      end
+    end
+  end
+  return columns
+end
+
 vim.api.nvim_create_user_command("FullwidthPunctuation", function(opts)
   for line = opts.line1, opts.line2 do
     local text = vim.fn.getline(line)
+    local protected = protected_columns(text)
     local characters = vim.fn.split(text, "\\zs")
     local after_punctuation = false
+    local column = 1
     for index, character in ipairs(characters) do
-      if after_punctuation and whitespace:match_str(character) then
+      local preserve = protected[column]
+      column = column + #character
+      if preserve then
+        after_punctuation = false
+      elseif after_punctuation and whitespace:match_str(character) then
         characters[index] = ""
       else
-        after_punctuation = character:match("^%p$") ~= nil
+        local previous_character, next_character = characters[index - 1], characters[index + 1]
+        local sentence_dot = character == "." and not between_digits(previous_character, next_character)
+        local neighbors = (previous_character or "") .. (next_character or "")
+        local identifier_separator = sentence_dot or character == "-" or character == "_"
+        local joins_identifier = identifier_separator and neighbors:match("^[%w_][%w_]$")
+        after_punctuation = character:match("^%p$") ~= nil and not joins_identifier
         if after_punctuation then
-          local sentence_dot = character == "." and not between_digits(characters[index - 1], characters[index + 1])
           characters[index] = sentence_dot and "。" or vim.fn.nr2char(character:byte() + 0xFEE0)
         end
       end

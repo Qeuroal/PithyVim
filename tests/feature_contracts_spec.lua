@@ -111,6 +111,8 @@ describe("custom feature contracts", function()
       "SnakeToCamel",
       "HalfwidthPunctuation",
       "FullwidthPunctuation",
+      "and not joins_identifier",
+      "local protected = protected_columns(text)",
       'local space_after = "，。．？！：；"',
       "needs_space(character, characters[index - 1], characters[index + 1])",
       'range = true, desc = "Convert fullwidth punctuation on selected lines"',
