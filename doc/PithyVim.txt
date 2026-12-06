@@ -179,15 +179,29 @@ The command uses the following fullwidth-to-ASCII mappings: >
 current line or a line range and removes whitespace immediately after each
 converted mark. A sentence-ending period becomes `。`, and a decimal point
 becomes `．`. Dots, hyphens, and underscores joining ASCII identifier characters are
-preserved, as in `report_v2.txt` and `draft-copy`. URLs, email addresses,
-paths, version numbers, and common Markdown syntax such as inline code, links,
-and list markers are also preserved. For example, `Hello, world!` becomes
-`Hello，world！`. Use `:%FullwidthPunctuation` for the entire buffer.
+preserved, as in `report_v2.txt` and `draft-copy`. Common filenames with
+non-ASCII names, paths such as `/tmp` and `C:\temp\note.txt`, URLs, email
+addresses, and version numbers are also preserved. Markdown inline code,
+links, list markers, and empty task items are protected.
+For example, `Hello, world!` becomes `Hello，world！`. Use
+`:%FullwidthPunctuation` for the entire buffer.
+
+                                            *:PithyVim-HalfwidthFormat*
+`:HalfwidthFormat` adds missing spaces after existing ASCII punctuation
+`, . ? ! : ;` on the current line or a line range. For example, `Hello,world!`
+becomes `Hello, world!`. Spaces are skipped at end of line, before existing
+whitespace or adjacent punctuation, inside numbers, and in common URLs,
+filenames, and paths. Markdown inline code and links are also protected.
+Dots within ASCII words, such as in `report.txt`, stay in place. Use
+`:%HalfwidthFormat` for the entire buffer.
+
+All three punctuation commands process each addressed line independently.
+The same rules apply to lines inside Markdown code blocks.
 
 PithyVim loads its commands before the user's `lua/config/commands.lua`.
 Set `defaults.commands = false` in the PithyVim plugin options to skip the
 built-in text commands, including `:CamelToSnake`, `:SnakeToCamel`,
-`:HalfwidthPunctuation`, and `:FullwidthPunctuation`.
+`:HalfwidthPunctuation`, `:FullwidthPunctuation`, and `:HalfwidthFormat`.
 
 
 KEYMAPS                                                    *PithyVim-keymaps*

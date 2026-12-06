@@ -152,6 +152,7 @@
 
 ### 功能
 
+- 新增 `:HalfwidthFormat`, 在当前行或指定行范围内为已有的半角标点按需补空格.
 - 新增 `:FullwidthPunctuation`, 在当前行或指定行范围内将半角标点转为全角, 并删除转换后标点紧随的空白.
 - 新增 `:HalfwidthPunctuation`, 转换当前行或指定行范围内的全角标点, 包括直角引号、括号、省略号和破折号. 保留顿号, 已有空白或位于行尾时不补空格.
 - `:CamelToSnake` 和 `:SnakeToCamel` 与其他文本命令一起注册, 由 `defaults.commands` 控制.
@@ -166,6 +167,8 @@
 ### 修复
 
 - `:FullwidthPunctuation` 保留文件名, 版本号, 链接, 路径和常见 Markdown 语法.
+- `:FullwidthPunctuation` 保留 Windows 绝对路径的盘符和冒号.
+- 三个标点命令逐行处理指定范围, 代码块内的行同样按行处理. `:FullwidthPunctuation` 和 `:HalfwidthFormat` 保留常见中文文件名、单段绝对路径和空的 Markdown 任务项.
 - `:HalfwidthPunctuation` 只在转换结果为 `, . ? ! : ;` 中的字符时按需补空格. 连续标点和数字内部的分隔符保持紧邻.
 - C/C++ 的 `cindent` 改由 Neovim 内置的文件类型缩进脚本启用. [`088ed83`](https://github.com/Qeuroal/PithyVim/commit/088ed83117f984a161591f270ec301b3002066a3) · [`fe10543`](https://github.com/Qeuroal/PithyVim/commit/fe10543cf7d842783c305d952ce2c6d30fc4e54a)
 - Markdown lint 从 Neovim 配置目录读取规则, 并通过标准输入检查当前缓冲区. [`1ca3e50`](https://github.com/Qeuroal/PithyVim/commit/1ca3e50c91ea5b75c5424cfe9110e37a5eb09f40)

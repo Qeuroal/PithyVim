@@ -111,12 +111,41 @@ describe("custom feature contracts", function()
       "SnakeToCamel",
       "HalfwidthPunctuation",
       "FullwidthPunctuation",
+      "HalfwidthFormat",
       "and not joins_identifier",
       "local protected = protected_columns(text)",
-      'local space_after = "，。．？！：；"',
+      'local space_after = ",.?!:;"',
       "needs_space(character, characters[index - 1], characters[index + 1])",
       'range = true, desc = "Convert fullwidth punctuation on selected lines"',
     })
+  end)
+
+  it("converts punctuation line by line within the requested range", function()
+    local script = vim.fn.tempname() .. ".lua"
+    vim.fn.writefile(vim.split([=[
+      dofile("lua/pithyvim/config/commands.lua")
+      local input = {
+        "```text",
+        "Hello,world! 你好，世界！",
+        "中文.txt,/tmp",
+        "- [ ]",
+        [[C:\temp\note.txt,d:/]],
+        "```",
+      }
+      local function check(command, prose, filename, windows_paths)
+        vim.api.nvim_buf_set_lines(0, 0, -1, false, input)
+        vim.cmd("2,5" .. command)
+        local expected = { "```text", prose, filename, "- [ ]", windows_paths, "```" }
+        local actual = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+        assert(vim.deep_equal(expected, actual), vim.inspect(actual))
+      end
+      check("FullwidthPunctuation", "Hello，world！你好，世界！", "中文.txt，/tmp", [[C:\temp\note.txt，d:/]])
+      check("HalfwidthFormat", "Hello, world! 你好，世界！", "中文.txt, /tmp", [[C:\temp\note.txt, d:/]])
+      check("HalfwidthPunctuation", "Hello,world! 你好, 世界!", "中文.txt,/tmp", [[C:\temp\note.txt,d:/]])
+    ]=], "\n"), script)
+    local result = vim.system({ vim.v.progpath, "--clean", "--headless", "-n", "-l", script }, { text = true }):wait()
+    vim.fn.delete(script)
+    assert.are.equal(0, result.code, result.stderr)
   end)
 
   it("keeps the custom colorscheme registry", function()
