@@ -153,6 +153,7 @@
 ### 功能
 
 - 新增 `:HalfwidthFormat`, 在当前行或指定行范围内为已有的半角标点按需补空格.
+- `:HalfwidthPunctuation` 同时将全角数字 `０` 到 `９` 转成半角.
 - 新增 `:FullwidthPunctuation`, 在当前行或指定行范围内将半角标点转为全角, 并删除转换后标点紧随的空白.
 - 新增 `:HalfwidthPunctuation`, 转换当前行或指定行范围内的全角标点, 包括直角引号、括号、省略号和破折号. 保留顿号, 已有空白或位于行尾时不补空格.
 - `:CamelToSnake` 和 `:SnakeToCamel` 与其他文本命令一起注册, 由 `defaults.commands` 控制.

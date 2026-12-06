@@ -116,7 +116,7 @@ describe("custom feature contracts", function()
       "local protected = protected_columns(text)",
       'local space_after = ",.?!:;"',
       "needs_space(character, characters[index - 1], characters[index + 1])",
-      'range = true, desc = "Convert fullwidth punctuation on selected lines"',
+      'range = true, desc = "Convert fullwidth punctuation and digits on selected lines"',
     })
   end)
 
@@ -142,6 +142,9 @@ describe("custom feature contracts", function()
       check("FullwidthPunctuation", "Hello，world！你好，世界！", "中文.txt，/tmp", [[C:\temp\note.txt，d:/]])
       check("HalfwidthFormat", "Hello, world! 你好，世界！", "中文.txt, /tmp", [[C:\temp\note.txt, d:/]])
       check("HalfwidthPunctuation", "Hello,world! 你好, 世界!", "中文.txt,/tmp", [[C:\temp\note.txt,d:/]])
+      vim.fn.setline(1, "１２．５０ １．5 ６：３０ ４，０００ ０１２３４５６７８９ Ａ")
+      vim.cmd("1HalfwidthPunctuation")
+      assert(vim.fn.getline(1) == "12.50 1.5 6:30 4,000 0123456789 Ａ")
     ]=], "\n"), script)
     local result = vim.system({ vim.v.progpath, "--clean", "--headless", "-n", "-l", script }, { text = true }):wait()
     vim.fn.delete(script)

@@ -106,6 +106,7 @@ local function needs_space(character, previous_character, next_character)
 end
 
 local function to_halfwidth_punctuation(text)
+  text = vim.fn.tr(text, "０１２３４５６７８９", "0123456789")
   local characters = vim.fn.split(text, "\\zs")
   for index, character in ipairs(characters) do
     local replacement = halfwidth_punctuation[character]
@@ -129,7 +130,7 @@ end
 
 vim.api.nvim_create_user_command("HalfwidthPunctuation", function(opts)
   update_lines(opts, to_halfwidth_punctuation)
-end, { range = true, desc = "Convert fullwidth punctuation on selected lines" })
+end, { range = true, desc = "Convert fullwidth punctuation and digits on selected lines" })
 --<}}}
 
 --{{{> Qeuroal

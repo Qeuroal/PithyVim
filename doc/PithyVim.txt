@@ -146,14 +146,15 @@ line range.
 line range.
 
                                       *:PithyVim-HalfwidthPunctuation*
-`:HalfwidthPunctuation` converts common fullwidth punctuation to ASCII on the
-current line or a line range. Use `:'<,'>HalfwidthPunctuation` for selected
-lines or `:%HalfwidthPunctuation` for the entire buffer. Only conversions to
+`:HalfwidthPunctuation` converts common fullwidth punctuation and digits to
+ASCII on the current line or a line range. For example, `１２．５０` becomes
+`12.50`. Use `:'<,'>HalfwidthPunctuation` for selected lines or
+`:%HalfwidthPunctuation` for the entire buffer. Only conversions to
 `, . ? ! : ;` can add a space. Spaces are skipped at end of line, before
 existing whitespace or adjacent punctuation, and inside numbers. The
 ideographic comma (`、`) is preserved.
 
-The command uses the following fullwidth-to-ASCII mappings: >
+The command uses the following fullwidth-to-ASCII punctuation mappings: >
 	In	Out		In	Out		In	Out
 	，	,		。	.		．	.
 	！	!		？	?		：	:
