@@ -53,12 +53,20 @@ map("n", "<leader>bi", function()
 end, { desc = "Delete Invisible Buffers" })
 map("n", "<leader>bD", "<cmd>:bd<cr>", { desc = "Delete Buffer and Window" })
 
+--{{{> Qeuroal
 -- Clear search and stop snippet on escape
+-- Also clear multicursors when Escape is pressed in Normal mode.
 map({ "i", "n", "s" }, "<esc>", function()
+  -- TODO: Remove the version check when the minimum supported Neovim version reaches 0.13.
+  if vim.fn.has("nvim-0.13") == 1 and vim.api.nvim_get_mode().mode == "n" then
+    local namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  end
   vim.cmd("noh")
   PithyVim.cmp.actions.snippet_stop()
   return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
+end, { expr = true, desc = "Escape, Clear Search, Stop Snippet and Clear Multicursors" })
+--<}}}
 
 --{{{> Qeuroal
 map("n", "<leader>uJ", function()

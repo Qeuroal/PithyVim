@@ -227,6 +227,7 @@ also shown by `:LazyExtras` and WhichKey.
     <leader>qw             Save and quit all windows
     <leader>tz             Toggle marker/expr foldmethod
     <leader>tc             Toggle system clipboard integration
+    <Esc>                  Clear search highlighting and stop the active snippet
     <leader>ti             Toggle Snacks image rendering
     <leader>tm             Toggle Snacks math rendering
     gy                     Yank to the system clipboard
@@ -237,6 +238,11 @@ also shown by `:LazyExtras` and WhichKey.
     <leader>uS             Toggle Snacks smooth scrolling
     <leader>uu             Toggle UndoTree
     <leader>uJ             Clear all jumplists and overwrite ShaDa
+
+On Neovim 0.13 and later, pressing `<Esc>` in Normal mode also clears native
+multicursors in the current buffer. Pressing it in Insert mode leaves the
+multicursors in place. The mini.snippets extra keeps its snippet session active
+when `<Esc>` is pressed.
 
 `<leader>gg` and `<leader>gG` open Lazygit in a nearly full-screen floating window.
 
