@@ -77,6 +77,7 @@ local space = "·"
 local opt = vim.opt
 
 --{{{> Qeuroal: vim.opt config
+opt.autoread = true            -- reload externally changed files when the buffer has no unsaved edits
 opt.backup = false             -- creates a backup file
 opt.cmdheight = 1              -- more space in the neovim command line for displaying messages
 opt.hidden = true              -- required to keep multiple buffers and open multiple buffers

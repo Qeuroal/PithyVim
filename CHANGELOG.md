@@ -5,6 +5,10 @@
 
 ## 2.0.1
 
+### 文件重载
+
+- 显式开启 `autoread`, 让没有未保存修改的缓冲区自动重读外部更新.
+
 ### LaTeX
 
 - TeX extra 按系统选择 PDF 查看器: macOS 使用 Skim, Linux 使用 Zathura 的 `zathura` 后端, 支持正反向同步. 补充 Arch Linux 的 PDF 后端和 `xdotool` 安装说明.

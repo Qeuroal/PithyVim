@@ -14,6 +14,11 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
+--{{{> Qeuroal
+-- TODO: Reassess this checktime autocmd when the minimum supported Neovim
+-- version reaches 0.13, where autoread uses filesystem watchers.
+--<}}}
+
 -- Highlight on yank
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = augroup("highlight_yank"),

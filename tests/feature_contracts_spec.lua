@@ -87,6 +87,7 @@ describe("custom feature contracts", function()
   it("keeps custom editor defaults", function()
     contains("lua/pithyvim/config/options.lua", {
       "vim.g.autoformat = false",
+      "opt.autoread = true",
       "opt.foldmarker = \"{{{>,<}}}\"",
       "opt.foldmethod = \"indent\"",
       "opt.foldenable = false",
