@@ -53,15 +53,23 @@ map("n", "<leader>bi", function()
 end, { desc = "Delete Invisible Buffers" })
 map("n", "<leader>bD", "<cmd>:bd<cr>", { desc = "Delete Buffer and Window" })
 
+--{{{> Qeuroal
 -- Clear search and stop snippet on escape
+-- Also clear multicursors when Escape is pressed in Normal mode.
 map({ "i", "n", "s" }, "<esc>", function()
+  -- TODO: Remove the version check when the minimum supported Neovim version reaches 0.13.
+  if vim.fn.has("nvim-0.13") == 1 and vim.api.nvim_get_mode().mode == "n" then
+    local namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  end
   vim.cmd("noh")
   PithyVim.cmp.actions.snippet_stop()
   return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
+end, { expr = true, desc = "Escape, Clear Search, Stop Snippet and Clear Multicursors" })
+--<}}}
 
 --{{{> Qeuroal
-map("n", "<leader>uj", function()
+map("n", "<leader>uJ", function()
   vim.cmd("tabdo windo clearjumps")
   vim.cmd("wshada!")
   vim.notify("Cleared all jumplists and overwrote ShaDa", vim.log.levels.INFO)
@@ -245,7 +253,9 @@ map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
 map("n", "<leader>uI", function() vim.treesitter.inspect_tree() vim.api.nvim_input("I") end, { desc = "Inspect Tree" })
 
 -- PithyVim Changelog
-map("n", "<leader>L", function() PithyVim.news.changelog() end, { desc = "PithyVim Changelog" })
+--{{{> Qeuroal
+map("n", "<leader>sL", function() PithyVim.news.changelog() end, { desc = "PithyVim Changelog" })
+--<}}}
 
 -- floating terminal
 map("n", "<leader>ft", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })

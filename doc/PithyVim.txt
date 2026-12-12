@@ -99,7 +99,7 @@ that target before using it because it changes branches and remote state.
 FILE STRUCTURE                                        *PithyVim-file-structure*
 
     init.lua                         Entry point
-    lua/pithyvim/config/              Options, autocmds, keymaps, setup
+    lua/pithyvim/config/              Options, autocmds, keymaps, commands, setup
     lua/pithyvim/plugins/             Core plugin specifications
     lua/pithyvim/plugins/extras/      Optional language and feature specs
     lua/pithyvim/util/                Shared helpers and plugin utilities
@@ -123,6 +123,8 @@ enable it locally for C and C++. Language-specific `indentexpr` takes
 precedence, and `autoindent` remains enabled.
 
 - Automatic formatting is disabled by default (`vim.g.autoformat = false`).
+- `autoread` is enabled. Neovim reloads externally changed files when their
+  buffers have no unsaved edits.
 - Diagnostics are disabled by default and can be toggled with `<leader>ud`.
 - Indentation effectively uses four spaces: `tabstop=4`, `shiftwidth=0`
   inherits `tabstop`, and `softtabstop=-1` inherits `shiftwidth`.
@@ -135,8 +137,74 @@ precedence, and `autoindent` remains enabled.
   `indent-heuristic`.
 - Markdown, text, TeX, Typst, and Git commit buffers wrap without spell check.
 
-`CamelToSnake` and `SnakeToCamel` are range commands for converting selected
-lines.  `PITHYVIM_CACHE_DIR` can override the cache directory used by helpers.
+`PITHYVIM_CACHE_DIR` can override the cache directory used by helpers.
+
+                                              *:PithyVim-CamelToSnake*
+`:CamelToSnake` converts camelCase to snake_case on the current line or a
+line range.
+
+                                              *:PithyVim-SnakeToCamel*
+`:SnakeToCamel` converts snake_case to camelCase on the current line or a
+line range.
+
+                                      *:PithyVim-HalfwidthPunctuation*
+`:HalfwidthPunctuation` converts common fullwidth punctuation and digits to
+ASCII on the current line or a line range. For example, `１２．５０` becomes
+`12.50`. Use `:'<,'>HalfwidthPunctuation` for selected lines or
+`:%HalfwidthPunctuation` for the entire buffer. Only conversions to
+`, . ? ! : ;` can add a space. Spaces are skipped at end of line, before
+existing whitespace or adjacent punctuation, and inside numbers. The
+ideographic comma (`、`) is preserved.
+
+The command uses the following fullwidth-to-ASCII punctuation mappings: >
+	In	Out		In	Out		In	Out
+	，	,		。	.		．	.
+	！	!		？	?		：	:
+	；	;		（	(		）	)
+	【	[		】	]		［	[
+	］	]		｛	{		｝	}
+	“	"		”	"		‘	'
+	’	'		《	<		》	>
+	〈	<		〉	>		〔	[
+	〕	]		「	"		」	"
+	『	'		』	'		…	...
+	—	-		＂	"		＇	'
+	＜	<		＞	>		＃	#
+	＄	$		％	%		＆	&
+	＊	*		＋	+		－	-
+	／	/		＝	=		＠	@
+	＼	\		＾	^		＿	_
+	｀	`		｜	|		～	~
+<
+
+                                       *:PithyVim-FullwidthPunctuation*
+`:FullwidthPunctuation` converts ASCII punctuation to fullwidth on the
+current line or a line range and removes whitespace immediately after each
+converted mark. A sentence-ending period becomes `。`, and a decimal point
+becomes `．`. Dots, hyphens, and underscores joining ASCII identifier characters are
+preserved, as in `report_v2.txt` and `draft-copy`. Common filenames with
+non-ASCII names, paths such as `/tmp` and `C:\temp\note.txt`, URLs, email
+addresses, and version numbers are also preserved. Markdown inline code,
+links, list markers, and empty task items are protected.
+For example, `Hello, world!` becomes `Hello，world！`. Use
+`:%FullwidthPunctuation` for the entire buffer.
+
+                                            *:PithyVim-HalfwidthFormat*
+`:HalfwidthFormat` adds missing spaces after existing ASCII punctuation
+`, . ? ! : ;` on the current line or a line range. For example, `Hello,world!`
+becomes `Hello, world!`. Spaces are skipped at end of line, before existing
+whitespace or adjacent punctuation, inside numbers, and in common URLs,
+filenames, and paths. Markdown inline code and links are also protected.
+Dots within ASCII words, such as in `report.txt`, stay in place. Use
+`:%HalfwidthFormat` for the entire buffer.
+
+All three punctuation commands process each addressed line independently.
+The same rules apply to lines inside Markdown code blocks.
+
+PithyVim loads its commands before the user's `lua/config/commands.lua`.
+Set `defaults.commands = false` in the PithyVim plugin options to skip the
+built-in text commands, including `:CamelToSnake`, `:SnakeToCamel`,
+`:HalfwidthPunctuation`, `:FullwidthPunctuation`, and `:HalfwidthFormat`.
 
 
 KEYMAPS                                                    *PithyVim-keymaps*
@@ -147,6 +215,7 @@ also shown by `:LazyExtras` and WhichKey.
     <C-s>                 Save without leaving the current mode
     <leader>ll             Open Lazy
     <leader>le             Open LazyExtras
+    <leader>sL             Open the PithyVim changelog
     <leader>fy             Copy the current file path
     <leader>fY             Copy the current directory path
     <leader>cE             Show effective EditorConfig rules and files
@@ -158,6 +227,7 @@ also shown by `:LazyExtras` and WhichKey.
     <leader>qw             Save and quit all windows
     <leader>tz             Toggle marker/expr foldmethod
     <leader>tc             Toggle system clipboard integration
+    <Esc>                  Clear search highlighting and stop the active snippet
     <leader>ti             Toggle Snacks image rendering
     <leader>tm             Toggle Snacks math rendering
     gy                     Yank to the system clipboard
@@ -167,11 +237,16 @@ also shown by `:LazyExtras` and WhichKey.
     <leader>H              Clear matches and search highlighting (Normal mode)
     <leader>uS             Toggle Snacks smooth scrolling
     <leader>uu             Toggle UndoTree
-    <leader>uj             Clear all jumplists and overwrite ShaDa
+    <leader>uJ             Clear all jumplists and overwrite ShaDa
+
+On Neovim 0.13 and later, pressing `<Esc>` in Normal mode also clears native
+multicursors in the current buffer. Pressing it in Insert mode leaves the
+multicursors in place. The mini.snippets extra keeps its snippet session active
+when `<Esc>` is pressed.
 
 `<leader>gg` and `<leader>gG` open Lazygit in a nearly full-screen floating window.
 
-Normal `<leader>uj` runs `:tabdo windo clearjumps` followed by `:wshada!`,
+Normal `<leader>uJ` runs `:tabdo windo clearjumps` followed by `:wshada!`,
 then shows a notification after both commands succeed.
 It clears jump history in every window across all tabs and overwrites ShaDa
 without merging old history. This can discard local marks and changelists for
@@ -210,7 +285,8 @@ Catppuccin Macchiato.  The built-in plugin and registry entry are:
 - `catppuccin`
 
 Catppuccin customizes `WinSeparator` with a blue foreground and transparent
-background.  The theme loader setup is controlled by `PithyVim.config`.
+background. Snacks formula previews use Catppuccin's `Special` foreground.
+The theme loader setup is controlled by `PithyVim.config`.
 If the configured default is missing from the registry, the loader warns
 and falls back to Catppuccin.
 
@@ -294,6 +370,10 @@ Copilot attaches to all filetypes except sensitive filenames containing
 `cookie`, `.env`, `token`, `secret`, `credential`, or `config` patterns.
 Blink Copilot settings are merged with existing completion providers.
 
+With the Sidekick extra enabled, press `<leader>C` in Normal mode to clear
+the current next edit suggestion (NES). Clearing suggestions with `<Esc>`
+is disabled by default.
+
 When Sidekick reports `Completions limit reached`, PithyVim disables Sidekick
 NES and shows a single warning instead of repeatedly reporting the same error.
 
@@ -301,7 +381,8 @@ NES and shows a single warning instead of repeatedly reporting the same error.
 MARKDOWN AND NOTEBOOKS                              *PithyVim-markdown*
 
 Snacks image and math rendering are disabled by default.  Use `<leader>ti`
-and `<leader>tm` to toggle them independently.  Defaults can be overridden
+and `<leader>tm` to toggle them independently. The switches refresh visible
+documents in the current tab, including other splits. Defaults can be overridden
 with `image.enabled` and `image.math.enabled` in the user's `.lazy.lua` opts.
 `force=false` keeps rendering dependent on terminal support.
 

@@ -87,6 +87,7 @@ describe("custom feature contracts", function()
   it("keeps custom editor defaults", function()
     contains("lua/pithyvim/config/options.lua", {
       "vim.g.autoformat = false",
+      "opt.autoread = true",
       "opt.foldmarker = \"{{{>,<}}}\"",
       "opt.foldmethod = \"indent\"",
       "opt.foldenable = false",
@@ -104,12 +105,51 @@ describe("custom feature contracts", function()
     })
   end)
 
-  it("keeps text autocmds and case conversion commands", function()
-    contains("lua/pithyvim/config/autocmds.lua", {
-      "vim.opt_local.spell = false",
+  it("keeps text autocmds and commands", function()
+    contains("lua/pithyvim/config/autocmds.lua", { "vim.opt_local.spell = false" })
+    contains("lua/pithyvim/config/commands.lua", {
       "CamelToSnake",
       "SnakeToCamel",
+      "HalfwidthPunctuation",
+      "FullwidthPunctuation",
+      "HalfwidthFormat",
+      "and not joins_identifier",
+      "local protected = protected_columns(text)",
+      'local space_after = ",.?!:;"',
+      "needs_space(character, characters[index - 1], characters[index + 1])",
+      'range = true, desc = "Convert fullwidth punctuation and digits on selected lines"',
     })
+  end)
+
+  it("converts punctuation line by line within the requested range", function()
+    local script = vim.fn.tempname() .. ".lua"
+    vim.fn.writefile(vim.split([=[
+      dofile("lua/pithyvim/config/commands.lua")
+      local input = {
+        "```text",
+        "Hello,world! 你好，世界！",
+        "中文.txt,/tmp",
+        "- [ ]",
+        [[C:\temp\note.txt,d:/]],
+        "```",
+      }
+      local function check(command, prose, filename, windows_paths)
+        vim.api.nvim_buf_set_lines(0, 0, -1, false, input)
+        vim.cmd("2,5" .. command)
+        local expected = { "```text", prose, filename, "- [ ]", windows_paths, "```" }
+        local actual = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+        assert(vim.deep_equal(expected, actual), vim.inspect(actual))
+      end
+      check("FullwidthPunctuation", "Hello，world！你好，世界！", "中文.txt，/tmp", [[C:\temp\note.txt，d:/]])
+      check("HalfwidthFormat", "Hello, world! 你好，世界！", "中文.txt, /tmp", [[C:\temp\note.txt, d:/]])
+      check("HalfwidthPunctuation", "Hello,world! 你好, 世界!", "中文.txt,/tmp", [[C:\temp\note.txt,d:/]])
+      vim.fn.setline(1, "１２．５０ １．5 ６：３０ ４，０００ ０１２３４５６７８９ Ａ")
+      vim.cmd("1HalfwidthPunctuation")
+      assert(vim.fn.getline(1) == "12.50 1.5 6:30 4,000 0123456789 Ａ")
+    ]=], "\n"), script)
+    local result = vim.system({ vim.v.progpath, "--clean", "--headless", "-n", "-l", script }, { text = true }):wait()
+    vim.fn.delete(script)
+    assert.are.equal(0, result.code, result.stderr)
   end)
 
   it("keeps the custom colorscheme registry", function()
@@ -143,6 +183,7 @@ describe("custom feature contracts", function()
     contains("lua/pithyvim/config/keymaps.lua", {
       "<leader>ll",
       "<leader>le",
+      'map("n", "<leader>sL", function() PithyVim.news.changelog() end',
       "<leader>fy",
       "<leader>fY",
       "<leader>cE",
@@ -251,6 +292,13 @@ describe("custom feature contracts", function()
   it("keeps AI safety and provider contracts", function()
     contains("lua/pithyvim/plugins/extras/ai/copilot.lua", { '["*"] = true', "should_attach", '"cookie"', '"%.env"', '"secret"', "vim.tbl_deep_extend" })
     contains("lua/pithyvim/plugins/extras/ai/sidekick.lua", { "completions limit reached", "require(\"sidekick.nes\").disable()", "if not notified" })
+  end)
+
+  it("binds Sidekick suggestion clearing in Normal mode with Esc clearing disabled", function()
+    contains("lua/pithyvim/plugins/extras/ai/sidekick.lua", {
+      "clear = { esc = false }",
+      '"<leader>C", "<cmd>Sidekick nes clear<cr>", mode = "n"',
+    })
   end)
 
   it("keeps Markdown, Jupyter, Python, and TeX contracts", function()

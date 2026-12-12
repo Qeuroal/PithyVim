@@ -34,6 +34,9 @@ local defaults = {
   -- load the default settings
   defaults = {
     autocmds = true, -- pithyvim.config.autocmds
+    --{{{> Qeuroal
+    commands = true, -- pithyvim.config.commands
+    --<}}}
     keymaps = true, -- pithyvim.config.keymaps
     -- pithyvim.config.options can't be configured here since that's loaded before pithyvim setup
     -- if you want to disable loading options, add `package.loaded["pithyvim.config.options"] = true` to the top of your init.lua
@@ -193,6 +196,10 @@ local lazy_clipboard
 function M.setup(opts)
   options = vim.tbl_deep_extend("force", defaults, opts or {}) or {}
 
+  --{{{> Qeuroal
+  M.load("commands")
+  --<}}}
+
   -- autocmds can be loaded lazily when not opening a file
   local lazy_autocmds = vim.fn.argc(-1) == 0
   if not lazy_autocmds then
@@ -300,7 +307,7 @@ function M.get_kind_filter(buf)
   return type(M.kind_filter) == "table" and type(M.kind_filter.default) == "table" and M.kind_filter.default or nil
 end
 
----@param name "autocmds" | "options" | "keymaps"
+---@param name "autocmds" | "commands" | "options" | "keymaps"
 function M.load(name)
   local function _load(mod)
     if require("lazy.core.cache").find(mod)[1] then

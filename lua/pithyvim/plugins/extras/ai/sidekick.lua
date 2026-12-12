@@ -57,8 +57,10 @@ return {
 
   {
     "folke/sidekick.nvim",
-    opts = function()
+    opts = function(_, opts)
       --{{{> Qeuroal
+      opts.nes = vim.tbl_deep_extend("keep", opts.nes or {}, { clear = { esc = false } })
+
       local status = require("sidekick.status")
       if not status._pithyvim_limit_handler then
         local on_status = status.on_status
@@ -101,6 +103,9 @@ return {
     keys = {
       -- nes is also useful in normal mode
       { "<tab>", PithyVim.cmp.map({ "ai_nes" }, "<tab>"), mode = { "n" }, expr = true },
+      --{{{> Qeuroal
+      { "<leader>C", "<cmd>Sidekick nes clear<cr>", mode = "n", desc = "Clear Sidekick Suggestion" },
+      --<}}}
       { "<leader>a", "", desc = "+ai", mode = { "n", "v" } },
       {
         "<c-.>",
