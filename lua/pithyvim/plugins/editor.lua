@@ -70,6 +70,7 @@ return {
       icons = {
         rules = {
           -- 只要 desc 中包含 "pattern", 就自动使用这个图标
+          { pattern = "%f[%a]clear%f[%A]", icon = "󰃢 ", color = "blue" },
           { pattern = "explorer", icon = " ", color = "blue" },
           { pattern = "copy", icon = "󰆏 ", color = "cyan" },
           { pattern = "paste", icon = "󰆒 ", color = "cyan" },

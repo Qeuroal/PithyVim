@@ -324,3 +324,11 @@ map("n", "<leader>H", function()
   vim.cmd.nohlsearch()
 end, { desc = "Clear highlights" })
 --<}}}
+
+--{{{> Qeuroal: todolist.md
+vim.keymap.set("n", "<leader>T", function()
+  local dir = vim.fn.expand("~/.config/pithy_scratch")
+  vim.fn.mkdir(dir, "p")
+  Snacks.scratch({ name = "Todo List", file = dir .. "/todolist.md", autowrite = true })
+end, { desc = "Toggle Todo List" })
+--<}}}
