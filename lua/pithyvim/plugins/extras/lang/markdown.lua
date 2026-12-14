@@ -176,19 +176,15 @@ return {
         --{{{> Qeuroal
         enabled = true,
         render_modes = false,
-        unchecked = {
-          icon = '󰄱 ',
-          highlight = 'RenderMarkdownUnchecked',
-          scope_highlight = nil,
-        },
-        checked = {
-          icon = '󰱒 ',
-          highlight = 'RenderMarkdownChecked',
-          scope_highlight = '@markup.strikethrough',
-        },
         custom = {
-          todo = { raw = '[-]', rendered = '󰥔 ', highlight = 'RenderMarkdownTodo', scope_highlight = nil },
-          important = { raw = '[~]', rendered = '󰓎 ', highlight = 'DiagnosticWarn' },
+          -- Reuse the built-in todo key so [-] has only one rendering rule.
+          todo = { raw = "[-]", rendered = "󰅙 ", highlight = "Comment" },
+          in_progress = { raw = "[/]", rendered = "󰥔 ", highlight = "DiagnosticInfo" },
+          deferred = { raw = "[>]", rendered = "󰒭 ", highlight = "DiagnosticHint" },
+          scheduled = { raw = "[<]", rendered = "󰃭 ", highlight = "DiagnosticInfo" },
+          to_confirm = { raw = "[?]", rendered = "󰋗 ", highlight = "DiagnosticHint" },
+          important = { raw = "[*]", rendered = "󰓎 ", highlight = "DiagnosticWarn" },
+          paused = { raw = "[~]", rendered = "󰏤 ", highlight = "DiagnosticHint" },
         },
         --<}}}
       },

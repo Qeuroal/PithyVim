@@ -259,6 +259,34 @@ describe("custom feature contracts", function()
     for path, values in pairs(contracts) do contains(path, values) end
   end)
 
+  it("configures distinct icons for Markdown task states", function()
+    local load_spec = assert(loadfile("lua/pithyvim/plugins/extras/lang/markdown.lua"))
+    setfenv(load_spec, setmetatable({ PithyVim = { on_very_lazy = function() end } }, { __index = _G }))
+    local checkbox
+    for _, spec in ipairs(load_spec()) do
+      if spec[1] == "MeanderingProgrammer/render-markdown.nvim" then
+        checkbox = spec.opts.checkbox
+        break
+      end
+    end
+    assert.is_not_nil(checkbox)
+    assert.is_nil(checkbox.unchecked)
+    assert.is_nil(checkbox.checked)
+    local icons = {}
+    for _, state in pairs(checkbox.custom) do
+      assert.is_nil(icons[state.raw])
+      icons[state.raw] = state.rendered
+    end
+    local markers = vim.tbl_keys(icons)
+    table.sort(markers)
+    assert.same({ "[*]", "[-]", "[/]", "[<]", "[>]", "[?]", "[~]" }, markers)
+    local rendered = {}
+    for _, icon in pairs(icons) do
+      assert.is_nil(rendered[icon])
+      rendered[icon] = true
+    end
+  end)
+
   it("keeps completion and snippet contracts", function()
     contains("lua/pithyvim/plugins/extras/coding/blink.lua", { "['<C-j>']", "['<C-k>']", "['<C-y>']", "snippet_forward", "snippet_backward" })
     contains("lua/pithyvim/plugins/extras/coding/nvim-cmp.lua", { '["<C-j>"]', '["<C-k>"]', '["<C-n>"] = cmp.mapping.abort()', '["<C-l>"]' })

@@ -407,6 +407,16 @@ servers.  Render-markdown's own LaTeX renderer is disabled to avoid duplicate
 rendering; headings, code blocks, checkboxes, images, and math remain
 available through the configured renderers.
 
+The Markdown extra renders task markers at the start of list items:
+
+    [ ]  To do          [/]  In progress
+    [>]  Deferred       [<]  Scheduled
+    [?]  To confirm     [~]  Paused
+    [x]  Done           [-]  Cancelled
+    [*]  Important
+
+Unchecked and completed tasks use render-markdown's default styling.
+
 The Jupyter extra is recommended for both an `ipynb` filetype and filenames
 ending in `.ipynb`.  It connects `ipynb.nvim` with Tree-sitter, LSP,
 render-markdown, and Snacks images.  Markdown rendering is attached to the

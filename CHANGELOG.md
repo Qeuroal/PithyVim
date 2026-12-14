@@ -20,6 +20,7 @@
 
 ### Markdown
 
+- Markdown extra 使用插件默认样式渲染 `[ ]` 和 `[x]`, 并添加进行中、已推迟、已安排、待确认、已暂停、已取消和重要的图标.
 - 修复 Markdown lint 参数, 读取 Neovim 配置目录中的规则文件, 并通过标准输入检查当前缓冲区.
 - 同时启用 Markdown 和 LuaSnip extra 时, `tsep` 和 `trow` 分别根据上一行生成单行表格分隔符和空白数据行. 空白行支持按 `<Tab>` 切换单元格.
 
