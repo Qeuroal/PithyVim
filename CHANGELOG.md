@@ -25,6 +25,8 @@
 
 ### 快捷键
 
+- LuaSnip 的选项占位符激活时, 在 Insert 或 Select 模式按 `<C-j>` 或 `<C-k>` 向前或向后循环切换选项.
+
 - WhichKey 为描述中含有 `Clear` 的操作显示清除图标.
 - 新增 Normal 模式 `<leader>T`, 打开或关闭 Todo List. 清单保存在 `~/.config/pithy_scratch/todolist.md`, 缓冲区隐藏时自动尝试保存.
 - Normal 模式 `<Esc>` 在 Neovim 0.13+ 上也会清除当前缓冲区的原生多光标.

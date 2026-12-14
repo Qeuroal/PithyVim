@@ -355,6 +355,10 @@ Blink's path completion resolves relative paths from Neovim's current working
 directory.  This keeps completion stable when the current buffer belongs to a
 different project root.
 
+With the LuaSnip extra, `<C-j>` cycles forward and `<C-k>` cycles backward
+in an active snippet choice placeholder in Insert and Select modes. Outside a
+choice placeholder, both keys keep their usual completion or editor behavior.
+
 LuaSnip automatically loads snippets from:
 
     ~/.config/nvim/snippets/from_vscode
