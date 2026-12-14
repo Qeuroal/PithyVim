@@ -299,6 +299,9 @@ and falls back to Catppuccin.
 
 PICKERS AND UI                                          *PithyVim-pickers*
 
+The buffer bar is shown when multiple listed buffers or tab pages are open.
+Tab numbers remain visible when multiple tabs share a single listed buffer.
+
 PithyVim supports picker extras for Snacks, Telescope, and FzfLua.  Their
 common behavior is:
 

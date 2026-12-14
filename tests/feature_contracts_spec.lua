@@ -287,6 +287,38 @@ describe("custom feature contracts", function()
     end
   end)
 
+  it("shows Bufferline for multiple tabs or listed buffers", function()
+    local script = vim.fn.tempname() .. ".lua"
+    vim.fn.writefile(vim.split([[
+PithyVim = {}
+package.loaded.bufferline = { setup = function() end }
+for _, spec in ipairs(dofile("lua/pithyvim/plugins/ui.lua")) do
+  if spec[1] == "akinsho/bufferline.nvim" then
+    assert(spec.opts.options.auto_toggle_bufferline == false, "Bufferline must leave tabline visibility to PithyVim")
+    spec.config(nil, spec.opts)
+    break
+  end
+end
+local function expect(value)
+  assert(vim.wait(1000, function() return vim.o.showtabline == value end))
+end
+expect(0)
+vim.cmd("tab split")
+assert(#vim.fn.getbufinfo({ buflisted = 1 }) == 1)
+expect(2)
+vim.cmd.tabclose()
+expect(0)
+local buf = vim.api.nvim_create_buf(true, false)
+expect(2)
+vim.api.nvim_buf_delete(buf, {})
+expect(0)
+]], "\n", { trimempty = true }), script)
+    local result = vim.system({ vim.v.progpath, "-n", "-i", "NONE", "--clean", "--headless", "-l", script },
+      { text = true }):wait()
+    vim.fn.delete(script)
+    assert.are.equal(0, result.code, result.stderr)
+  end)
+
   it("keeps completion and snippet contracts", function()
     contains("lua/pithyvim/plugins/extras/coding/blink.lua", { "['<C-j>']", "['<C-k>']", "['<C-y>']", "snippet_forward", "snippet_backward" })
     contains("lua/pithyvim/plugins/extras/coding/nvim-cmp.lua", { '["<C-j>"]', '["<C-k>"]', '["<C-n>"] = cmp.mapping.abort()', '["<C-l>"]' })

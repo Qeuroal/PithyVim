@@ -24,6 +24,10 @@
 - 修复 Markdown lint 参数, 读取 Neovim 配置目录中的规则文件, 并通过标准输入检查当前缓冲区.
 - 同时启用 Markdown 和 LuaSnip extra 时, `tsep` 和 `trow` 分别根据上一行生成单行表格分隔符和空白数据行. 空白行支持按 `<Tab>` 切换单元格.
 
+### 界面
+
+- 多个标签页共用一个列出的缓冲区时, Bufferline 仍显示顶部栏和标签页编号.
+
 ### 快捷键
 
 - LuaSnip 的选项占位符激活时, 在 Insert 或 Select 模式按 `<C-j>` 或 `<C-k>` 向前或向后循环切换选项.

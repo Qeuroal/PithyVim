@@ -47,6 +47,10 @@ return {
         --<}}}
         diagnostics = "nvim_lsp",
         always_show_bufferline = false,
+        --{{{> Qeuroal
+        -- Bufferline's buffer mode counts buffers but can hide tabs that share one buffer.
+        auto_toggle_bufferline = false,
+        --<}}}
         diagnostics_indicator = function(_, _, diag)
           local icons = PithyVim.config.icons.diagnostics
           local ret = (diag.error and icons.Error .. diag.error .. " " or "")
@@ -72,6 +76,22 @@ return {
     },
     config = function(_, opts)
       require("bufferline").setup(opts)
+      --{{{> Qeuroal
+      local function update_tabline_visibility()
+        local options = opts.options
+        local multiple_tabs = #vim.api.nvim_list_tabpages() > 1
+        local multiple_buffers = options.mode ~= "tabs" and #vim.fn.getbufinfo({ buflisted = 1 }) > 1
+        local visibility = (options.always_show_bufferline or multiple_tabs or multiple_buffers) and 2 or 0
+        if vim.o.showtabline ~= visibility then
+          vim.o.showtabline = visibility
+        end
+      end
+      update_tabline_visibility()
+      vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete", "TabNewEntered", "TabClosed" }, {
+        group = vim.api.nvim_create_augroup("pithyvim_bufferline_visibility", { clear = true }),
+        callback = vim.schedule_wrap(update_tabline_visibility),
+      })
+      --<}}}
       -- Fix bufferline when restoring a session
       vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, {
         callback = function()
