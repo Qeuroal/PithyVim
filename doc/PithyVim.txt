@@ -36,7 +36,7 @@ FEATURES                                                    *PithyVim-features*
 - Markdown images and math rendering, including multiline LaTeX source reveal
 - Jupyter Notebook facade for `ipynb` files
 - VimTeX with Skim (macOS) and Zathura (Linux) synchronization support
-- Tmux pane navigation, alignment tools, ANSI rendering, and UndoTree
+- Tmux and herdr pane navigation, alignment tools, ANSI rendering, and UndoTree
 - Offline mini.test regression and configuration-contract tests
 
 
@@ -278,9 +278,17 @@ Lowercase picker mappings generally use the current working directory or
 current buffer.  Uppercase variants generally use the project root or
 workspace.  This applies to file search, grep, word search, and diagnostics.
 
-The optional Tmux navigation extra assigns `<C-h>`, `<C-j>`, `<C-k>`, and
-`<C-l>` to cross Neovim windows and Tmux panes.  `<C-\>` goes to the last
-active pane and `<C-Space>` goes to the next pane.
+The Tmux navigation mappings assign `<C-h>`, `<C-j>`, `<C-k>`, and `<C-l>` to
+cross Neovim windows and Tmux panes.  `<C-\>` goes to the last active pane and
+`<C-Space>` goes to the next pane.  Inside herdr (`HERDR_PANE_ID`), the same
+direction keys cross Neovim split edges with `herdr pane focus --direction`
+using `HERDR_BIN_PATH` when executable, or `herdr` from `PATH`.  Inside the Herdr
+desktop app (`HC_TERMINAL_ID`), they use `herdr-app do pane.go --direction`.
+Outside herdr they keep the Tmux behavior.  In plain Neovim without a
+multiplexer, the same keys move between Neovim windows.  This follows
+paulbkim-dev/vim-herdr-navigation; entering Vim from other herdr panes still
+requires installing the herdr-side plugin and key bindings from that
+repository.
 
 
 COLOR SCHEMES                                          *PithyVim-colorschemes*

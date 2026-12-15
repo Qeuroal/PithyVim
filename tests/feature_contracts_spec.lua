@@ -195,8 +195,8 @@ describe("custom feature contracts", function()
     })
   end)
 
-  it("keeps tmux and colorizer configuration", function()
-    contains("lua/pithyvim/plugins/config/nvim_tmux_navigation.lua", {
+  it("keeps pane navigation and colorizer configuration", function()
+    contains("lua/pithyvim/plugins/config/pane_navigation.lua", {
       "disable_when_zoomed = true",
       "NvimTmuxNavigateLeft",
       "NvimTmuxNavigateLastActive",

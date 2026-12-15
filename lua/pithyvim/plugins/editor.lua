@@ -330,7 +330,7 @@ return {
   {
     "alexghergh/nvim-tmux-navigation",
     config = function()
-      require("pithyvim.plugins.config.nvim_tmux_navigation").setup()
+      require("pithyvim.plugins.config.pane_navigation").setup()
     end,
   },
   --<}}}
