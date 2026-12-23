@@ -214,6 +214,9 @@ also shown by `:LazyExtras` and WhichKey.
 WhichKey uses an eraser icon for descriptions containing the word "Clear".
 
     <C-s>                 Save without leaving the current mode
+    <leader>[              Go to the previous tab page
+    <leader>]              Go to the next tab page
+    g<Tab>                 Return to the last accessed tab page (built-in)
     <leader>ll             Open Lazy
     <leader>le             Open LazyExtras
     <leader>sL             Open the PithyVim changelog
@@ -251,8 +254,6 @@ multicursors in place. The mini.snippets extra keeps its snippet session active
 when `<Esc>` is pressed.
 
 `<leader>gg` and `<leader>gG` open Lazygit in a nearly full-screen floating window.
-Press `e` in the file list to open the file in a new tab page. Press `e` on
-a diff line to jump to that line without creating a new tab page.
 
 Normal `<leader>uJ` runs `:tabdo windo clearjumps` followed by `:wshada!`,
 then shows a notification after both commands succeed.

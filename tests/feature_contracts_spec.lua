@@ -181,6 +181,10 @@ describe("custom feature contracts", function()
 
   it("keeps global keymap contracts", function()
     contains("lua/pithyvim/config/keymaps.lua", {
+      'map("n", "<leader>[", "<cmd>tabprevious<cr>"',
+      'map("n", "<leader>]", "<cmd>tabnext<cr>"',
+      'map("n", "<leader><tab>[", "<cmd>tabprevious<cr>"',
+      'map("n", "<leader><tab>]", "<cmd>tabnext<cr>"',
       "<leader>ll",
       "<leader>le",
       'map("n", "<leader>sL", function() PithyVim.news.changelog() end',
@@ -218,6 +222,7 @@ describe("custom feature contracts", function()
       "<leader>uu",
     })
     contains("lua/pithyvim/plugins/editor.lua", {
+      '{ "g<Tab>", mode = "n", desc = "Last Accessed Tab" }',
       "alexghergh/nvim-tmux-navigation",
       "NvChad/nvim-colorizer.lua",
       "<leader>j",
@@ -285,21 +290,6 @@ describe("custom feature contracts", function()
       assert.is_nil(rendered[icon])
       rendered[icon] = true
     end
-  end)
-
-  it("keeps Lazygit's default file editor and avoids new tabs for line jumps", function()
-    local editor
-    for _, spec in ipairs(dofile("lua/pithyvim/plugins/ui.lua")) do
-      if spec[1] == "snacks.nvim" and spec.opts.lazygit then
-        editor = spec.opts.lazygit.config.os
-        break
-      end
-    end
-    assert.is_table(editor)
-    assert.is_nil(editor.edit)
-    assert.is_truthy(editor.editAtLine:find('--server "$NVIM" --remote {{filename}}', 1, true))
-    assert.is_nil(editor.editAtLine:find("--remote-tab", 1, true))
-    assert.is_truthy(editor.editAtLine:find(":{{line}}<CR>", 1, true))
   end)
 
   it("shows Bufferline for multiple tabs or listed buffers", function()

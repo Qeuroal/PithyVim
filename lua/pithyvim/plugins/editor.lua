@@ -103,6 +103,9 @@ return {
       },
       --<}}}
       spec = {
+        --{{{> Qeuroal
+        { "g<Tab>", mode = "n", desc = "Last Accessed Tab" },
+        --<}}}
         {
           mode = { "n", "x" },
           { "<leader><tab>", group = "tabs" },

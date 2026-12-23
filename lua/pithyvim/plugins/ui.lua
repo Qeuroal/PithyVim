@@ -328,17 +328,7 @@ return {
     opts = {
       indent = { enabled = true },
       --{{{> Qeuroal
-      lazygit = {
-        win = { width = 0.98, height = 0.95 },
-        config = {
-          os = {
-            -- Let nvim-remote open files in new tabs, but reuse the current tab for line jumps.
-            editAtLine = 'nvim --server "$NVIM" --remote-send "q"'
-              .. ' && nvim --server "$NVIM" --remote {{filename}}'
-              .. ' && nvim --server "$NVIM" --remote-send ":{{line}}<CR>"',
-          },
-        },
-      },
+      lazygit = { win = { width = 0.98, height = 0.95 } },
       input = {
         enabled = true,
         win = {
