@@ -1,3 +1,20 @@
+--{{{> Qeuroal
+local choice_keys = { ["<C-j>"] = 1, ["<C-k>"] = -1 }
+
+local function change_choice(direction)
+  local luasnip = package.loaded.luasnip
+  if luasnip and luasnip.choice_active() then
+    -- Blink evaluates its keymaps under textlock.
+    vim.schedule(function()
+      if luasnip.choice_active() then
+        luasnip.change_choice(direction)
+      end
+    end)
+    return true
+  end
+end
+--<}}}
+
 return {
   -- disable builtin snippet support
   { "garymjr/nvim-snippets", optional = true, enabled = false },
@@ -67,6 +84,27 @@ return {
         end,
       }
       table.insert(opts.sources, { name = "luasnip" })
+      --{{{> Qeuroal
+      for key, direction in pairs(choice_keys) do
+        local mapping = opts.mapping[key] or {}
+        if type(mapping) == "function" then
+          mapping = { i = mapping }
+        end
+        for _, mode in ipairs({ "i", "s" }) do
+          local previous = mapping[mode]
+          mapping[mode] = function(fallback)
+            if change_choice(direction) then
+              return
+            end
+            if previous then
+              return previous(fallback)
+            end
+            fallback()
+          end
+        end
+        opts.mapping[key] = mapping
+      end
+      --<}}}
     end,
     -- stylua: ignore
     keys = {
@@ -90,10 +128,19 @@ return {
   {
     "saghen/blink.cmp",
     optional = true,
-    opts = {
-      snippets = {
-        preset = "luasnip",
-      },
-    },
+    --{{{> Qeuroal
+    opts = function(_, opts)
+      opts.snippets = vim.tbl_extend("force", opts.snippets or {}, { preset = "luasnip" })
+      opts.keymap = opts.keymap or {}
+      for key, direction in pairs(choice_keys) do
+        local commands = opts.keymap[key]
+        opts.keymap[key] = vim.list_extend({
+          function()
+            return change_choice(direction)
+          end,
+        }, type(commands) == "table" and commands or { "fallback" })
+      end
+    end,
+    --<}}}
   },
 }

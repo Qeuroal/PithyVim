@@ -273,6 +273,10 @@ Snacks.toggle.zoom():map("<leader>wm"):map("<leader>uZ"):map("<C-W>m")
 Snacks.toggle.zen():map("<leader>wz"):map("<leader>uz"):map("<C-W>z")
 
 -- tabs
+--{{{> Qeuroal
+map("n", "<leader>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
+map("n", "<leader>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
+--<}}}
 map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
 map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
 map("n", "<leader><tab>f", "<cmd>tabfirst<cr>", { desc = "First Tab" })
@@ -323,4 +327,12 @@ map("n", "<leader>H", function()
   vim.fn.clearmatches()
   vim.cmd.nohlsearch()
 end, { desc = "Clear highlights" })
+--<}}}
+
+--{{{> Qeuroal: todolist.md
+vim.keymap.set("n", "<leader>T", function()
+  local dir = vim.fn.expand("~/.config/pithy_scratch")
+  vim.fn.mkdir(dir, "p")
+  Snacks.scratch({ name = "Todo List", file = dir .. "/todolist.md", autowrite = true })
+end, { desc = "Toggle Todo List" })
 --<}}}

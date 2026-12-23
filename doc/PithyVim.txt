@@ -36,7 +36,7 @@ FEATURES                                                    *PithyVim-features*
 - Markdown images and math rendering, including multiline LaTeX source reveal
 - Jupyter Notebook facade for `ipynb` files
 - VimTeX with Skim (macOS) and Zathura (Linux) synchronization support
-- Tmux pane navigation, alignment tools, ANSI rendering, and UndoTree
+- Tmux and herdr pane navigation, alignment tools, ANSI rendering, and UndoTree
 - Offline mini.test regression and configuration-contract tests
 
 
@@ -211,8 +211,12 @@ KEYMAPS                                                    *PithyVim-keymaps*
 
 The following are the main PithyVim additions.  Plugin-specific mappings are
 also shown by `:LazyExtras` and WhichKey.
+WhichKey uses an eraser icon for descriptions containing the word "Clear".
 
     <C-s>                 Save without leaving the current mode
+    <leader>[              Go to the previous tab page
+    <leader>]              Go to the next tab page
+    g<Tab>                 Return to the last accessed tab page (built-in)
     <leader>ll             Open Lazy
     <leader>le             Open LazyExtras
     <leader>sL             Open the PithyVim changelog
@@ -238,6 +242,11 @@ also shown by `:LazyExtras` and WhichKey.
     <leader>uS             Toggle Snacks smooth scrolling
     <leader>uu             Toggle UndoTree
     <leader>uJ             Clear all jumplists and overwrite ShaDa
+    <leader>T              Toggle the Todo List
+
+In Normal mode, `<leader>T` toggles a Snacks scratch window backed by
+`~/.config/pithy_scratch/todolist.md`. Snacks attempts to save the file when
+the buffer is hidden.
 
 On Neovim 0.13 and later, pressing `<Esc>` in Normal mode also clears native
 multicursors in the current buffer. Pressing it in Insert mode leaves the
@@ -272,9 +281,17 @@ Lowercase picker mappings generally use the current working directory or
 current buffer.  Uppercase variants generally use the project root or
 workspace.  This applies to file search, grep, word search, and diagnostics.
 
-The optional Tmux navigation extra assigns `<C-h>`, `<C-j>`, `<C-k>`, and
-`<C-l>` to cross Neovim windows and Tmux panes.  `<C-\>` goes to the last
-active pane and `<C-Space>` goes to the next pane.
+The Tmux navigation mappings assign `<C-h>`, `<C-j>`, `<C-k>`, and `<C-l>` to
+cross Neovim windows and Tmux panes.  `<C-\>` goes to the last active pane and
+`<C-Space>` goes to the next pane.  Inside herdr (`HERDR_PANE_ID`), the same
+direction keys cross Neovim split edges with `herdr pane focus --direction`
+using `HERDR_BIN_PATH` when executable, or `herdr` from `PATH`.  Inside the Herdr
+desktop app (`HC_TERMINAL_ID`), they use `herdr-app do pane.go --direction`.
+Outside herdr they keep the Tmux behavior.  In plain Neovim without a
+multiplexer, the same keys move between Neovim windows.  This follows
+paulbkim-dev/vim-herdr-navigation; entering Vim from other herdr panes still
+requires installing the herdr-side plugin and key bindings from that
+repository.
 
 
 COLOR SCHEMES                                          *PithyVim-colorschemes*
@@ -292,6 +309,9 @@ and falls back to Catppuccin.
 
 
 PICKERS AND UI                                          *PithyVim-pickers*
+
+The buffer bar is shown when multiple listed buffers or tab pages are open.
+Tab numbers remain visible when multiple tabs share a single listed buffer.
 
 PithyVim supports picker extras for Snacks, Telescope, and FzfLua.  Their
 common behavior is:
@@ -349,6 +369,10 @@ Blink's path completion resolves relative paths from Neovim's current working
 directory.  This keeps completion stable when the current buffer belongs to a
 different project root.
 
+With the LuaSnip extra, `<C-j>` cycles forward and `<C-k>` cycles backward
+in an active snippet choice placeholder in Insert and Select modes. Outside a
+choice placeholder, both keys keep their usual completion or editor behavior.
+
 LuaSnip automatically loads snippets from:
 
     ~/.config/nvim/snippets/from_vscode
@@ -396,6 +420,16 @@ CLI is version 0.26.1 or newer.  This avoids ABI and GLIBC failures on older
 servers.  Render-markdown's own LaTeX renderer is disabled to avoid duplicate
 rendering; headings, code blocks, checkboxes, images, and math remain
 available through the configured renderers.
+
+The Markdown extra renders task markers at the start of list items:
+
+    [ ]  To do          [/]  In progress
+    [>]  Deferred       [<]  Scheduled
+    [?]  To confirm     [~]  Paused
+    [x]  Done           [-]  Cancelled
+    [*]  Important
+
+Unchecked and completed tasks use render-markdown's default styling.
 
 The Jupyter extra is recommended for both an `ipynb` filetype and filenames
 ending in `.ipynb`.  It connects `ipynb.nvim` with Tree-sitter, LSP,

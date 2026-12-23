@@ -181,6 +181,10 @@ describe("custom feature contracts", function()
 
   it("keeps global keymap contracts", function()
     contains("lua/pithyvim/config/keymaps.lua", {
+      'map("n", "<leader>[", "<cmd>tabprevious<cr>"',
+      'map("n", "<leader>]", "<cmd>tabnext<cr>"',
+      'map("n", "<leader><tab>[", "<cmd>tabprevious<cr>"',
+      'map("n", "<leader><tab>]", "<cmd>tabnext<cr>"',
       "<leader>ll",
       "<leader>le",
       'map("n", "<leader>sL", function() PithyVim.news.changelog() end',
@@ -195,8 +199,8 @@ describe("custom feature contracts", function()
     })
   end)
 
-  it("keeps tmux and colorizer configuration", function()
-    contains("lua/pithyvim/plugins/config/nvim_tmux_navigation.lua", {
+  it("keeps pane navigation and colorizer configuration", function()
+    contains("lua/pithyvim/plugins/config/pane_navigation.lua", {
       "disable_when_zoomed = true",
       "NvimTmuxNavigateLeft",
       "NvimTmuxNavigateLastActive",
@@ -218,6 +222,7 @@ describe("custom feature contracts", function()
       "<leader>uu",
     })
     contains("lua/pithyvim/plugins/editor.lua", {
+      '{ "g<Tab>", mode = "n", desc = "Last Accessed Tab" }',
       "alexghergh/nvim-tmux-navigation",
       "NvChad/nvim-colorizer.lua",
       "<leader>j",
@@ -257,6 +262,66 @@ describe("custom feature contracts", function()
       ["lua/pithyvim/plugins/extras/editor/render.lua"] = { "qeuroal/ansiesc.nvim", "auto_enable = true", "'log'", "'ansi'" },
     }
     for path, values in pairs(contracts) do contains(path, values) end
+  end)
+
+  it("configures distinct icons for Markdown task states", function()
+    local load_spec = assert(loadfile("lua/pithyvim/plugins/extras/lang/markdown.lua"))
+    setfenv(load_spec, setmetatable({ PithyVim = { on_very_lazy = function() end } }, { __index = _G }))
+    local checkbox
+    for _, spec in ipairs(load_spec()) do
+      if spec[1] == "MeanderingProgrammer/render-markdown.nvim" then
+        checkbox = spec.opts.checkbox
+        break
+      end
+    end
+    assert.is_not_nil(checkbox)
+    assert.is_nil(checkbox.unchecked)
+    assert.is_nil(checkbox.checked)
+    local icons = {}
+    for _, state in pairs(checkbox.custom) do
+      assert.is_nil(icons[state.raw])
+      icons[state.raw] = state.rendered
+    end
+    local markers = vim.tbl_keys(icons)
+    table.sort(markers)
+    assert.same({ "[*]", "[-]", "[/]", "[<]", "[>]", "[?]", "[~]" }, markers)
+    local rendered = {}
+    for _, icon in pairs(icons) do
+      assert.is_nil(rendered[icon])
+      rendered[icon] = true
+    end
+  end)
+
+  it("shows Bufferline for multiple tabs or listed buffers", function()
+    local script = vim.fn.tempname() .. ".lua"
+    vim.fn.writefile(vim.split([[
+PithyVim = {}
+package.loaded.bufferline = { setup = function() end }
+for _, spec in ipairs(dofile("lua/pithyvim/plugins/ui.lua")) do
+  if spec[1] == "akinsho/bufferline.nvim" then
+    assert(spec.opts.options.auto_toggle_bufferline == false, "Bufferline must leave tabline visibility to PithyVim")
+    spec.config(nil, spec.opts)
+    break
+  end
+end
+local function expect(value)
+  assert(vim.wait(1000, function() return vim.o.showtabline == value end))
+end
+expect(0)
+vim.cmd("tab split")
+assert(#vim.fn.getbufinfo({ buflisted = 1 }) == 1)
+expect(2)
+vim.cmd.tabclose()
+expect(0)
+local buf = vim.api.nvim_create_buf(true, false)
+expect(2)
+vim.api.nvim_buf_delete(buf, {})
+expect(0)
+]], "\n", { trimempty = true }), script)
+    local result = vim.system({ vim.v.progpath, "-n", "-i", "NONE", "--clean", "--headless", "-l", script },
+      { text = true }):wait()
+    vim.fn.delete(script)
+    assert.are.equal(0, result.code, result.stderr)
   end)
 
   it("keeps completion and snippet contracts", function()

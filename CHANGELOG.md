@@ -20,11 +20,23 @@
 
 ### Markdown
 
+- Markdown extra 使用插件默认样式渲染 `[ ]` 和 `[x]`, 并添加进行中、已推迟、已安排、待确认、已暂停、已取消和重要的图标.
 - 修复 Markdown lint 参数, 读取 Neovim 配置目录中的规则文件, 并通过标准输入检查当前缓冲区.
 - 同时启用 Markdown 和 LuaSnip extra 时, `tsep` 和 `trow` 分别根据上一行生成单行表格分隔符和空白数据行. 空白行支持按 `<Tab>` 切换单元格.
 
+### 界面
+
+- 多个标签页共用一个列出的缓冲区时, Bufferline 仍显示顶部栏和标签页编号.
+
 ### 快捷键
 
+- WhichKey 在 Normal 模式下提示原生快捷键 `g<Tab>`, 用于返回上次访问的标签页.
+- Normal 模式下按 `<leader>[` 和 `<leader>]` 切换到上一个和下一个标签页, 保留原有的 `<leader><Tab>[` 和 `<leader><Tab>]`.
+- LuaSnip 的选项占位符激活时, 在 Insert 或 Select 模式按 `<C-j>` 或 `<C-k>` 向前或向后循环切换选项.
+
+- 在窗格导航配置中集成 herdr 窗格导航: 在 herdr 或 Herdr 桌面应用中, `<C-h/j/k/l>` 在分屏边缘调用 `herdr pane focus` 或 `herdr-app do pane.go`, 非 herdr 环境保留原有 Tmux 导航.
+- WhichKey 为描述中含有 `Clear` 的操作显示清除图标.
+- 新增 Normal 模式 `<leader>T`, 打开或关闭 Todo List. 清单保存在 `~/.config/pithy_scratch/todolist.md`, 缓冲区隐藏时自动尝试保存.
 - Normal 模式 `<Esc>` 在 Neovim 0.13+ 上也会清除当前缓冲区的原生多光标.
 
 - `<leader>gg` 和 `<leader>gG` 默认以 98% 宽、95% 高的浮窗打开 Lazygit.

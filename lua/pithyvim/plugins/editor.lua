@@ -70,6 +70,7 @@ return {
       icons = {
         rules = {
           -- 只要 desc 中包含 "pattern", 就自动使用这个图标
+          { pattern = "%f[%a]clear%f[%A]", icon = "󰃢 ", color = "blue" },
           { pattern = "explorer", icon = " ", color = "blue" },
           { pattern = "copy", icon = "󰆏 ", color = "cyan" },
           { pattern = "paste", icon = "󰆒 ", color = "cyan" },
@@ -102,6 +103,9 @@ return {
       },
       --<}}}
       spec = {
+        --{{{> Qeuroal
+        { "g<Tab>", mode = "n", desc = "Last Accessed Tab" },
+        --<}}}
         {
           mode = { "n", "x" },
           { "<leader><tab>", group = "tabs" },
@@ -329,7 +333,7 @@ return {
   {
     "alexghergh/nvim-tmux-navigation",
     config = function()
-      require("pithyvim.plugins.config.nvim_tmux_navigation").setup()
+      require("pithyvim.plugins.config.pane_navigation").setup()
     end,
   },
   --<}}}
