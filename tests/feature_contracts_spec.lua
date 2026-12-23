@@ -287,6 +287,21 @@ describe("custom feature contracts", function()
     end
   end)
 
+  it("keeps Lazygit's default file editor and avoids new tabs for line jumps", function()
+    local editor
+    for _, spec in ipairs(dofile("lua/pithyvim/plugins/ui.lua")) do
+      if spec[1] == "snacks.nvim" and spec.opts.lazygit then
+        editor = spec.opts.lazygit.config.os
+        break
+      end
+    end
+    assert.is_table(editor)
+    assert.is_nil(editor.edit)
+    assert.is_truthy(editor.editAtLine:find('--server "$NVIM" --remote {{filename}}', 1, true))
+    assert.is_nil(editor.editAtLine:find("--remote-tab", 1, true))
+    assert.is_truthy(editor.editAtLine:find(":{{line}}<CR>", 1, true))
+  end)
+
   it("shows Bufferline for multiple tabs or listed buffers", function()
     local script = vim.fn.tempname() .. ".lua"
     vim.fn.writefile(vim.split([[

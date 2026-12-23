@@ -38,6 +38,7 @@
 - Normal 模式 `<Esc>` 在 Neovim 0.13+ 上也会清除当前缓冲区的原生多光标.
 
 - `<leader>gg` 和 `<leader>gG` 默认以 98% 宽、95% 高的浮窗打开 Lazygit.
+- 在 Lazygit 文件列表按 `e` 仍会新建标签页, 从差异视图跳转到指定行时不再新建标签页.
 - Normal 模式 `<leader>ghp` 改为在光标上方打开圆角浮窗预览当前 hunk, 长行可按窗口宽度折行. 原行内预览移到 `<leader>ghP`, 其旧行由 `virt_lines` 绘制, 受 Neovim 限制无法折行.
 - 增加 Normal 模式 `<leader>uj`, 清空所有标签页和窗口的 jumplist, 再通过 `:wshada!` 强制重写 ShaDa, 避免合并旧跳转记录, 成功后显示通知.
 - 增加 Visual 模式 `<leader>h` 字面文本高亮, 正确读取当前选区, 支持反向, 整行, 块选择及多字节字符, 高亮后返回 Normal 模式.

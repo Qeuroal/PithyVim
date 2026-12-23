@@ -251,6 +251,8 @@ multicursors in place. The mini.snippets extra keeps its snippet session active
 when `<Esc>` is pressed.
 
 `<leader>gg` and `<leader>gG` open Lazygit in a nearly full-screen floating window.
+Press `e` in the file list to open the file in a new tab page. Press `e` on
+a diff line to jump to that line without creating a new tab page.
 
 Normal `<leader>uJ` runs `:tabdo windo clearjumps` followed by `:wshada!`,
 then shows a notification after both commands succeed.
