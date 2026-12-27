@@ -12,9 +12,12 @@ else
   )()
 end
 
+-- Reuse the installed plugin for offline image integration tests.
+local snacks = vim.fs.joinpath(vim.fs.dirname(vim.env.LAZY_PATH), "snacks.nvim")
 require("lazy.minit").setup({
   spec = {
     { dir = vim.uv.cwd(), name = "PithyVim" },
     { "nvim-mini/mini.test", name = "mini.test" },
+    { "folke/snacks.nvim", lazy = true, dir = vim.fn.isdirectory(snacks) == 1 and snacks or nil },
   },
 })

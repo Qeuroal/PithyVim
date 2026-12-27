@@ -135,17 +135,76 @@ local function load_snacks_image_modules()
   return snacks_image_modules
 end
 
+local function with_image_option(key, value, action)
+  local config = Snacks.image.config
+  local previous = config[key]
+  config[key] = value
+  local ok, err = pcall(action)
+  config[key] = previous
+  if not ok then error(err, 0) end
+end
+
+local function preview_image(ev)
+  local buf = ev.buf
+  local bo = vim.bo[buf]
+  local buftype, hidden, modifiable = bo.buftype, bo.bufhidden, bo.modifiable
+  local filetype, swapfile = bo.filetype, bo.swapfile
+  -- Only the preview is read-only. A later :edit! can reuse this buffer for an ordinary file.
+  bo.buftype, bo.bufhidden, bo.modifiable = "nowrite", "unload", false
+  local active = true
+  vim.api.nvim_create_autocmd("BufUnload", {
+    buffer = buf,
+    once = true,
+    callback = function()
+      active = false
+      Snacks.image.placement.clean(buf)
+      bo.buftype, bo.bufhidden, bo.modifiable = buftype, hidden, modifiable
+      bo.filetype, bo.swapfile = filetype, swapfile
+    end,
+  })
+  -- Cached detection runs synchronously. Let Snacks finish queued BufDelete/BufWipeout
+  -- cleanup before attaching a new preview to a reused buffer number.
+  Snacks.image.terminal.detect(vim.schedule_wrap(function()
+    if not active then return end
+    -- Use a removable placeholder during conversion. The file viewer's spinner
+    -- can keep drawing in a reloaded buffer after the placement is closed.
+    local opts = { inline = true }
+    with_image_option("enabled", true, function() Snacks.image.buf.attach(buf, opts) end)
+    opts.inline = false -- Use the normal file layout when the image is ready.
+  end))
+end
+
+local function configure_snacks_images()
+  local modules = load_snacks_image_modules()
+  local config = Snacks.image.config
+  config.math.enabled = snacks_image_state.math
+  config.enabled = snacks_image_state.images or snacks_image_state.math
+  local group = vim.api.nvim_create_augroup("pithyvim_snacks_image_files", { clear = true })
+  if not config.enabled then
+    -- Keep open file and Picker previews intact when disabling document rendering.
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.b[buf].snacks_image_attached then modules.placement.clean(buf) end
+    end
+    modules.doc.hover_close()
+    return
+  end
+
+  -- Snacks registers a persistent BufWriteCmd for every format, even for ordinary
+  -- buffers opened before rendering was enabled. Picker still needs the format list.
+  local formats = config.formats
+  with_image_option("formats", {}, function() Snacks.image.setup() end)
+  if formats and #formats > 0 then
+    vim.api.nvim_create_autocmd("BufReadCmd", {
+      group = group,
+      pattern = "*." .. table.concat(formats, ",*."),
+      callback = preview_image,
+    })
+  end
+end
+
 local function set_snacks_image_type(kind, enabled)
   snacks_image_state[kind] = enabled
-  local modules = load_snacks_image_modules()
-  Snacks.image.config.math.enabled = snacks_image_state.math
-  Snacks.image.config.enabled = snacks_image_state.images or snacks_image_state.math
-  if Snacks.image.config.enabled then
-    Snacks.image.setup()
-  else
-    modules.placement.clean()
-    modules.doc.hover_close()
-  end
+  configure_snacks_images()
   refresh_visible_snacks_images()
 end
 --<}}}
@@ -203,7 +262,7 @@ return {
         },
       },
     },
-    --{{{> Qeuroal: 从最终 opts 初始化 toggle；默认关闭时不加载图片模块，默认开启时仍立即生效
+    --{{{> Qeuroal: Apply the final options before the image module caches its configuration.
     config = function(_, opts)
       local images = opts.image.enabled
       local math = opts.image.math.enabled
@@ -212,12 +271,12 @@ return {
 
       local setup_opts = vim.deepcopy(opts)
       setup_opts.image.enabled = images or math
-      if setup_opts.image.enabled or snacks_image_modules then
-        load_snacks_image_modules()
-        Snacks.image.config.enabled = setup_opts.image.enabled
-        Snacks.image.config.math.enabled = math
-      end
+      -- The core also installs a one-shot image reader before the image module loads.
+      local formats = setup_opts.image.formats or Snacks.config.image.formats
+      setup_opts.image.formats = {}
       Snacks.setup(setup_opts)
+      Snacks.config.image.formats = formats
+      if setup_opts.image.enabled or snacks_image_modules then configure_snacks_images() end
     end,
     --<}}}
     -- stylua: ignore

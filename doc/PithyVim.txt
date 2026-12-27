@@ -179,23 +179,43 @@ The command uses the following fullwidth-to-ASCII punctuation mappings: >
                                        *:PithyVim-FullwidthPunctuation*
 `:FullwidthPunctuation` converts ASCII punctuation to fullwidth on the
 current line or a line range and removes whitespace immediately after each
-converted mark. A sentence-ending period becomes `。`, and a decimal point
-becomes `．`. Dots, hyphens, and underscores joining ASCII identifier characters are
+converted mark. For example, `Hello, world!` becomes `Hello，world！`.
+A sentence-ending period becomes `。`, and a decimal point becomes `．`.
+Dots, hyphens, and underscores joining ASCII identifier characters are
 preserved, as in `report_v2.txt` and `draft-copy`. Common filenames with
 non-ASCII names, paths such as `/tmp` and `C:\temp\note.txt`, URLs, email
-addresses, and version numbers are also preserved. Markdown inline code,
-links, list markers, and empty task items are protected.
-For example, `Hello, world!` becomes `Hello，world！`. Use
-`:%FullwidthPunctuation` for the entire buffer.
+addresses, and version numbers are also preserved. The command keeps the
+plus signs in paths like `/tmp/C++/note-v2.md` and `/tmp/目录（备份）/3+4.5`,
+as well as in version tags like `v1.2.3+build.5` and `release-v1.2.3+build.5`.
+The slash between operands stays intact in fractions without spaces.
+`(1+2)/3+4.5` becomes `（1＋2）/3＋4．5` and `1/2+(3+4)` becomes
+`1/2＋（3＋4）`. Use `:%FullwidthPunctuation` for the entire buffer.
 
                                             *:PithyVim-HalfwidthFormat*
 `:HalfwidthFormat` adds missing spaces after existing ASCII punctuation
 `, . ? ! : ;` on the current line or a line range. For example, `Hello,world!`
 becomes `Hello, world!`. Spaces are skipped at end of line, before existing
 whitespace or adjacent punctuation, inside numbers, and in common URLs,
-filenames, and paths. Markdown inline code and links are also protected.
-Dots within ASCII words, such as in `report.txt`, stay in place. Use
-`:%HalfwidthFormat` for the entire buffer.
+filenames, and paths. Dots within ASCII words such as `report.txt` stay in
+place. Use `:%HalfwidthFormat` for the entire buffer.
+
+`:FullwidthPunctuation` and `:HalfwidthFormat` preserve Markdown inline code,
+links, nested or adjacent emphasis, list markers, and task markers. Bold
+and italic text can nest without spaces, as in `*中文**重点,说明**,结束*`.
+Bulleted and numbered lists can appear inside blockquotes. For example,
+`:FullwidthPunctuation` turns `- [*] 完成,下一步 *重点*` into
+`- [*] 完成，下一步 *重点*`.
+
+Both commands preserve paths such as `./2024`, `../2024/12/28` and `/3+4.5`
+inside parentheses. For example, `:FullwidthPunctuation` turns
+`看(./2024),后` into `看（./2024），后`.
+
+Both commands preserve URLs with Chinese text, IPv6 addresses, and balanced
+ASCII or fullwidth parentheses. In `**https://example.org/a*b*c?x=1&y=2**`,
+the inner stars leave the query intact. Punctuation after the closing
+emphasis marker is still formatted. For example, `:HalfwidthFormat` turns
+`*https://example.org/文档（第二版）?v=1*,next` into
+`*https://example.org/文档（第二版）?v=1*, next`.
 
 All three punctuation commands process each addressed line independently.
 The same rules apply to lines inside Markdown code blocks.
@@ -412,7 +432,14 @@ Snacks image and math rendering are disabled by default.  Use `<leader>ti`
 and `<leader>tm` to toggle them independently. The switches refresh visible
 documents in the current tab, including other splits. Defaults can be overridden
 with `image.enabled` and `image.math.enabled` in the user's `.lazy.lua` opts.
-`force=false` keeps rendering dependent on terminal support.
+Snacks applies the configured formats and document options before loading
+the renderer. `force=false` keeps rendering dependent on terminal support.
+
+While either renderer is enabled, supported files open in a read-only image
+viewer and Snacks Picker can preview them. Toggling rendering leaves existing
+previews open. Files opened as ordinary buffers keep their normal write
+behavior, even if you enable rendering after editing them. Turn off both
+renderers to open files without the viewer.
 
 With math enabled, inline updates pause in Insert mode and refresh on
 InsertLeave.  When the cursor enters a multiline rendered formula, concealed
@@ -505,10 +532,16 @@ dependencies are installed, skip the update with:
 
 The suite checks plugin specs, language recommendations, parser duplication,
 renamed plugins, memoization, completion edge cases, runtime parser detection,
-Snacks image and math toggles, EditorConfig indentation inheritance, Markdown
-multiline source reveal, Markdown and MDX formatter order, Lua language
-server selection, Escape handling, TeX parser selection, and
-Jupyter recommendation conditions.
+Snacks previews and file writes across rendering toggles, EditorConfig
+indentation inheritance, Markdown multiline source reveal, Markdown and MDX
+formatter order, Lua language server selection, Escape handling, TeX parser
+selection, and Jupyter recommendation conditions.
+
+The Snacks image tests reuse snacks.nvim next to lazy.nvim when available.
+Otherwise the test runner installs it with the other test dependencies.
+They use temporary files and do not require a graphical terminal. A simulated
+Kitty response lets the tests check that Snacks displays the second PNG when
+`:edit` reuses the empty buffer created by `:enew`.
 
 The suite is split across feature-contract, regression, extra-validation, and
 Jupyter loading specs.  Run the command above to see the current case count;
