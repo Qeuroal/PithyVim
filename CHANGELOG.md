@@ -11,6 +11,7 @@
 
 ### LaTeX
 
+- 移除核心配置对 LaTeX 解析器的 Tree-sitter CLI 版本检查. 启用 TeX extra 时自动添加 `bibtex` 和 `latex` 解析器.
 - TeX extra 按系统选择 PDF 查看器: macOS 使用 Skim, Linux 使用 Zathura 的 `zathura` 后端, 支持正反向同步. 补充 Arch Linux 的 PDF 后端和 `xdotool` 安装说明.
 
 ### 缩进
@@ -20,6 +21,7 @@
 
 ### Markdown
 
+- Markdown extra 默认使用 Prettier 格式化 Markdown 和 MDX. 启用 Oxc extra 后改用 `oxfmt`, 即使同时启用 Prettier extra 也不会重复格式化.
 - Markdown extra 使用插件默认样式渲染 `[ ]` 和 `[x]`, 并添加进行中、已推迟、已安排、待确认、已暂停、已取消和重要的图标.
 - 修复 Markdown lint 参数, 读取 Neovim 配置目录中的规则文件, 并通过标准输入检查当前缓冲区.
 - 同时启用 Markdown 和 LuaSnip extra 时, `tsep` 和 `trow` 分别根据上一行生成单行表格分隔符和空白数据行. 空白行支持按 `<Tab>` 切换单元格.
@@ -30,6 +32,7 @@
 
 ### 快捷键
 
+- Normal 模式下按一次 `<Esc>` 即可清除当前缓冲区的原生多光标. 在 Insert 模式按 `<Esc>` 退出插入时保留多光标.
 - WhichKey 在 Normal 模式下提示原生快捷键 `g<Tab>`, 用于返回上次访问的标签页.
 - Normal 模式下按 `<leader>[` 和 `<leader>]` 切换到上一个和下一个标签页, 保留原有的 `<leader><Tab>[` 和 `<leader><Tab>]`.
 - LuaSnip 的选项占位符激活时, 在 Insert 或 Select 模式按 `<C-j>` 或 `<C-k>` 向前或向后循环切换选项.
@@ -37,8 +40,6 @@
 - 在窗格导航配置中集成 herdr 窗格导航: 在 herdr 或 Herdr 桌面应用中, `<C-h/j/k/l>` 在分屏边缘调用 `herdr pane focus` 或 `herdr-app do pane.go`, 非 herdr 环境保留原有 Tmux 导航.
 - WhichKey 为描述中含有 `Clear` 的操作显示清除图标.
 - 新增 Normal 模式 `<leader>T`, 打开或关闭 Todo List. 清单保存在 `~/.config/pithy_scratch/todolist.md`, 缓冲区隐藏时自动尝试保存.
-- Normal 模式 `<Esc>` 在 Neovim 0.13+ 上也会清除当前缓冲区的原生多光标.
-
 - `<leader>gg` 和 `<leader>gG` 默认以 98% 宽、95% 高的浮窗打开 Lazygit.
 - Normal 模式 `<leader>ghp` 改为在光标上方打开圆角浮窗预览当前 hunk, 长行可按窗口宽度折行. 原行内预览移到 `<leader>ghP`, 其旧行由 `virt_lines` 绘制, 受 Neovim 限制无法折行.
 - 增加 Normal 模式 `<leader>uj`, 清空所有标签页和窗口的 jumplist, 再通过 `:wshada!` 强制重写 ShaDa, 避免合并旧跳转记录, 成功后显示通知.
@@ -50,6 +51,7 @@
 
 ### Tree-sitter、LSP 与补全
 
+- Lua 默认使用 `lua_ls`. 在加载插件配置前设置 `vim.g.pithyvim_lua_lsp = "emmylua_ls"` 可切换到 EmmyLua.
 - 根据 nvim-treesitter 的安装列表补齐解析器和查询, 包括 Neovim 已内置同名解析器的语言. 并发请求 Tree-sitter CLI 时复用同一个 Mason 安装并等待结果.
 - LSP 的整理导入操作支持 `source.organizeImports` 的子类型. Haskell extra 将 HLS 交由 haskell-tools 启动, 并通过 Mason 安装 `hlint`.
 - Copilot extra 启用 Blink 补全源时, 默认把 Copilot 放在补全源列表首位.
@@ -170,6 +172,7 @@
 
 ### 功能
 
+- Lua 支持选择 EmmyLua. [上游 f8db566](https://github.com/LazyVim/LazyVim/commit/f8db5665d745bb6a7dd325601f4d9aacd0cdb4ce)
 - 新增 `:HalfwidthFormat`, 在当前行或指定行范围内为已有的半角标点按需补空格.
 - `:HalfwidthPunctuation` 同时将全角数字 `０` 到 `９` 转成半角.
 - 新增 `:FullwidthPunctuation`, 在当前行或指定行范围内将半角标点转为全角, 并删除转换后标点紧随的空白.
@@ -185,6 +188,8 @@
 
 ### 修复
 
+- Normal 模式下按 `<Esc>` 清除原生多光标. [`120a1da`](https://github.com/Qeuroal/PithyVim/commit/120a1dac345fb6b97a77338321467e1ccddc8119)
+- 启用 Oxc 时 Markdown 和 MDX 优先使用 `oxfmt`. [上游 dddabc3](https://github.com/LazyVim/LazyVim/commit/dddabc37b804f229d7812fc58405c496ea506ae0)
 - `:FullwidthPunctuation` 保留文件名, 版本号, 链接, 路径和常见 Markdown 语法.
 - `:FullwidthPunctuation` 保留 Windows 绝对路径的盘符和冒号.
 - 三个标点命令逐行处理指定范围, 代码块内的行同样按行处理. `:FullwidthPunctuation` 和 `:HalfwidthFormat` 保留常见中文文件名、单段绝对路径和空的 Markdown 任务项.

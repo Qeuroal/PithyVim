@@ -14,6 +14,7 @@
 
 ### 破坏性变更与迁移
 
+- **LaTeX 解析器.** 核心配置不再根据 Tree-sitter CLI 版本自动添加 `latex`. 如需自动安装, 请启用 TeX extra 或将 `latex` 加入自己的 `ensure_installed` 列表.
 - **主题.** 内置主题移除了 Everforest 和 TokyoNight. 使用这两个主题的配置可以切换到 Catppuccin Macchiato, 或在自己的 lazy.nvim 规格中安装并配置原主题.
 - **Haskell.** Haskell extra 交由 haskell-tools 启动 HLS, 并移除了 Mason 的 HLS 自动安装项. 如果还没有 HLS, 请先安装与项目 GHC 版本匹配的 HLS. 若另有启动 HLS 的自定义配置, 请交由 haskell-tools 统一启动.
 - **Git hunk 预览.** 要继续使用行内预览, 请改按 `<leader>ghP`. `<leader>ghp` 现在打开浮窗预览.

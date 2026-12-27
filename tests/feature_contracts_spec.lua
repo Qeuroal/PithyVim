@@ -368,7 +368,6 @@ expect(0)
 
   it("keeps Markdown, Jupyter, Python, and TeX contracts", function()
     contains("lua/pithyvim/plugins/util.lua", { "Snacks.image.setup()", "snacks.toggle({", "conceal_lines = nil", "enabled = false", "force = false", "math = { enabled = false }", "<leader>ti", "<leader>tm" })
-    contains("lua/pithyvim/plugins/treesitter.lua", { "tree-sitter", "0, 26, 1", 'table.insert(opts.ensure_installed, "latex")' })
     contains("lua/pithyvim/plugins/extras/lang/markdown.lua", { "latex = { enabled = false }", "min_width = 45" })
     contains("lua/pithyvim/plugins/extras/lang/jupyter.lua", { 'filetype == "ipynb"', '%.ipynb$', 'event = { { event = "BufReadCmd", pattern = "*.ipynb" } }', 'ft = { "ipynb" }', "anti_conceal = { enabled = false }" })
     contains("lua/pithyvim/plugins/extras/lang/python.lua", { 'vim.fn.executable("python")', 'vim.fn.executable("python3")' })

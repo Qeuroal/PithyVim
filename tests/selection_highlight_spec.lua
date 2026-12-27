@@ -7,7 +7,7 @@ describe("selection highlighting", function()
       "local toggle = {}; function toggle:map() return self end",
       "Snacks = { toggle = setmetatable({}, { __index = function() return function() return toggle end end }) }",
       "local function map(mode, lhs, rhs, opts)",
-      "  if lhs == '<leader>h' or lhs == '<leader>H' then vim.keymap.set(mode, lhs, rhs, opts) end",
+      "  if lhs == '<leader>h' or lhs == '<leader>H' or lhs == '<esc>' then vim.keymap.set(mode, lhs, rhs, opts) end",
       "end",
       "PithyVim = { safe_keymap_set = map, format = { snacks_toggle = function() return toggle end } }",
       ("dofile(%q)"):format(root .. "/lua/pithyvim/config/keymaps.lua"),
@@ -47,6 +47,14 @@ describe("selection highlighting", function()
       "assert(vim.v.hlsearch == 0, 'search highlighting remains active')",
       "assert(vim.fn.getreg('/') == 'first', 'search pattern changed')",
       "vim.fn.maparg(' H', 'n', false, true).callback()",
+      "local stopped = false",
+      "PithyVim.cmp = { actions = { snippet_stop = function() stopped = true end } }",
+      "local ns = vim.api.nvim_create_namespace('nvim.multicursor')",
+      "local mark = vim.api.nvim_buf_set_extmark(0, ns, 0, 0, {})",
+      "vim.v.hlsearch = 1",
+      "assert(vim.fn.maparg('<esc>', 'n', false, true).callback() == '<esc>')",
+      "assert(stopped and vim.v.hlsearch == 0, 'Escape did not stop the snippet and clear search highlighting')",
+      "assert(#vim.api.nvim_buf_get_extmark_by_id(0, ns, mark, {}) == 0, 'Escape left a multicursor mark')",
       "vim.cmd('qa!')",
     }, script)
     local result = vim.system({ vim.v.progpath, "-n", "-i", "NONE", "--clean", "--headless", "-l", script }, { text = true }):wait()
