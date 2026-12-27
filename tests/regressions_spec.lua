@@ -575,51 +575,17 @@ describe("regressions", function()
     end)
   end)
 
-  local function global_treesitter_opts(executable, result, installed)
-    local executable_fn = vim.fn.executable
-    local system = vim.system
-    local opts = { ensure_installed = vim.deepcopy(installed or {}) }
-
-    finally(function()
-      vim.fn.executable = function()
-        return executable and 1 or 0
+  it("requests both TeX parsers and leaves LaTeX highlighting to VimTeX", function()
+    local opts = { ensure_installed = {} }
+    for _, spec in ipairs(require("pithyvim.plugins.extras.lang.tex")) do
+      if spec[1] == "nvim-treesitter/nvim-treesitter" then
+        spec.opts(nil, opts)
+        assert.same({ "bibtex", "latex" }, opts.ensure_installed)
+        assert.same({ "latex" }, opts.highlight.disable)
+        return
       end
-      vim.system = function()
-        return { wait = function() return result end }
-      end
-
-      for _, spec in ipairs(require("pithyvim.plugins.treesitter")) do
-        if spec[1] == "nvim-treesitter/nvim-treesitter" and type(spec.opts) == "function" then
-          spec.opts(nil, opts)
-          return
-        end
-      end
-      error("Global Tree-sitter extension spec not found")
-    end, function()
-      vim.fn.executable = executable_fn
-      vim.system = system
-    end)
-    return opts.ensure_installed
-  end
-
-  it("does not request the LaTeX parser without a Tree-sitter CLI", function()
-    assert.same({}, global_treesitter_opts(false))
-  end)
-
-  it("does not request the LaTeX parser when the Tree-sitter CLI fails", function()
-    assert.same({}, global_treesitter_opts(true, { code = 1, stdout = "" }))
-  end)
-
-  it("does not request the LaTeX parser from an old Tree-sitter CLI", function()
-    assert.same({}, global_treesitter_opts(true, { code = 0, stdout = "tree-sitter 0.25.10" }))
-  end)
-
-  it("requests the LaTeX parser from a supported Tree-sitter CLI", function()
-    assert.same({ "latex" }, global_treesitter_opts(true, { code = 0, stdout = "tree-sitter 0.26.1" }))
-  end)
-
-  it("does not request the LaTeX parser twice", function()
-    assert.same({ "latex" }, global_treesitter_opts(true, { code = 0, stdout = "tree-sitter 0.26.1" }, { "latex" }))
+    end
+    error("TeX Tree-sitter spec not found")
   end)
 
   local function jupyter_recommended(name, filetype)

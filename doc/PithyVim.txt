@@ -47,7 +47,6 @@ REQUIREMENTS                                            *PithyVim-requirements*
 - A Nerd Font <https://www.nerdfonts.com/> **(optional)**
 - A C compiler for nvim-treesitter
 - `rg` for source checks and grep pickers
-- `tree-sitter` CLI >= **0.26.1** for automatic LaTeX parser installation
 - `latexmk` and Skim (macOS) or Zathura with a PDF backend and `xdotool` (Linux)
   **(optional, for TeX extras)**
 - A terminal with image support **(optional, for Snacks images and math)**
@@ -248,7 +247,10 @@ In Normal mode, `<leader>T` toggles a Snacks scratch window backed by
 `~/.config/pithy_scratch/todolist.md`. Snacks attempts to save the file when
 the buffer is hidden.
 
-The mini.snippets extra keeps its snippet session active when `<Esc>` is pressed.
+In Normal mode, pressing `<Esc>` once also clears native multicursors in the
+current buffer. In Insert mode, press `<Esc>` to return to Normal mode with
+the multicursors intact. Press it again to clear them. The mini.snippets
+extra keeps its snippet session active when `<Esc>` is pressed.
 
 `<leader>gg` and `<leader>gG` open Lazygit in a nearly full-screen floating window.
 
@@ -401,6 +403,11 @@ NES and shows a single warning instead of repeatedly reporting the same error.
 
 MARKDOWN AND NOTEBOOKS                              *PithyVim-markdown*
 
+The Markdown extra uses Prettier for Markdown and MDX by default. With the
+`lang.typescript.oxc` extra enabled, Conform uses `oxfmt` instead, even if
+the Prettier extra is also enabled. The conditional `markdownlint-cli2` and
+`markdown-toc` steps follow the primary formatter.
+
 Snacks image and math rendering are disabled by default.  Use `<leader>ti`
 and `<leader>tm` to toggle them independently. The switches refresh visible
 documents in the current tab, including other splits. Defaults can be overridden
@@ -412,9 +419,7 @@ InsertLeave.  When the cursor enters a multiline rendered formula, concealed
 lines are revealed so the full LaTeX source can be edited.  Image modules are
 loaded only when either renderer is enabled.
 
-The LaTeX Tree-sitter parser is requested only when the system `tree-sitter`
-CLI is version 0.26.1 or newer.  This avoids ABI and GLIBC failures on older
-servers.  Render-markdown's own LaTeX renderer is disabled to avoid duplicate
+Render-markdown's own LaTeX renderer is disabled to avoid duplicate
 rendering; headings, code blocks, checkboxes, images, and math remain
 available through the configured renderers.
 
@@ -437,6 +442,9 @@ and does not load for ordinary filenames.
 
 
 TEX AND LANGUAGE EXTRAS                                *PithyVim-tex*
+
+The TeX extra requests the BibTeX and LaTeX Tree-sitter parsers and leaves
+LaTeX highlighting to VimTeX. The core parser list omits both parsers.
 
 The TeX extra is recommended when `latexmk` is executable.  VimTeX uses Skim
 on macOS and Zathura (`zathura`) on Linux, with forward/reverse synchronization
@@ -470,6 +478,12 @@ preserving the standard-input argument for `markdownlint-cli2`.
 
 TREE-SITTER AND LSP                                  *PithyVim-treesitter*
 
+Lua uses `lua_ls` by default. To switch to EmmyLua, set this option before
+loading the PithyVim plugin specs: >lua
+    vim.g.pithyvim_lua_lsp = "emmylua_ls"
+<
+Remove the setting or set it to `"lua_ls"` to switch back.
+
 PithyVim uses nvim-treesitter's installed parser list to decide
 which languages in `ensure_installed` need installation. This lets
 nvim-treesitter provision its queries even when Neovim ships a parser for
@@ -482,7 +496,8 @@ language parser and query are available.  `<leader>cL` restarts the active LSP.
 
 TESTING                                                  *PithyVim-testing*
 
-Run the complete offline suite with:
+Run `make test` to update test dependencies and run the full suite. Once
+dependencies are installed, skip the update with:
 
 >sh
     scripts/test --offline
@@ -491,8 +506,9 @@ Run the complete offline suite with:
 The suite checks plugin specs, language recommendations, parser duplication,
 renamed plugins, memoization, completion edge cases, runtime parser detection,
 Snacks image and math toggles, EditorConfig indentation inheritance, Markdown
-multiline source reveal, Tree-sitter CLI version gates, and Jupyter
-recommendation conditions.
+multiline source reveal, Markdown and MDX formatter order, Lua language
+server selection, Escape handling, TeX parser selection, and
+Jupyter recommendation conditions.
 
 The suite is split across feature-contract, regression, extra-validation, and
 Jupyter loading specs.  Run the command above to see the current case count;

@@ -54,7 +54,7 @@ describe("selection highlighting", function()
       "vim.v.hlsearch = 1",
       "assert(vim.fn.maparg('<esc>', 'n', false, true).callback() == '<esc>')",
       "assert(stopped and vim.v.hlsearch == 0, 'Escape did not stop the snippet and clear search highlighting')",
-      "assert(#vim.api.nvim_buf_get_extmark_by_id(0, ns, mark, {}) > 0, 'Escape cleared the multicursor namespace')",
+      "assert(#vim.api.nvim_buf_get_extmark_by_id(0, ns, mark, {}) == 0, 'Escape left a multicursor mark')",
       "vim.cmd('qa!')",
     }, script)
     local result = vim.system({ vim.v.progpath, "-n", "-i", "NONE", "--clean", "--headless", "-l", script }, { text = true }):wait()
