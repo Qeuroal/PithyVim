@@ -412,7 +412,14 @@ Snacks image and math rendering are disabled by default.  Use `<leader>ti`
 and `<leader>tm` to toggle them independently. The switches refresh visible
 documents in the current tab, including other splits. Defaults can be overridden
 with `image.enabled` and `image.math.enabled` in the user's `.lazy.lua` opts.
-`force=false` keeps rendering dependent on terminal support.
+Snacks applies the configured formats and document options before loading
+the renderer. `force=false` keeps rendering dependent on terminal support.
+
+While either renderer is enabled, supported files open in a read-only image
+viewer and Snacks Picker can preview them. Toggling rendering leaves existing
+previews open. Files opened as ordinary buffers keep their normal write
+behavior, even if you enable rendering after editing them. Turn off both
+renderers to open files without the viewer.
 
 With math enabled, inline updates pause in Insert mode and refresh on
 InsertLeave.  When the cursor enters a multiline rendered formula, concealed
@@ -505,10 +512,16 @@ dependencies are installed, skip the update with:
 
 The suite checks plugin specs, language recommendations, parser duplication,
 renamed plugins, memoization, completion edge cases, runtime parser detection,
-Snacks image and math toggles, EditorConfig indentation inheritance, Markdown
-multiline source reveal, Markdown and MDX formatter order, Lua language
-server selection, Escape handling, TeX parser selection, and
-Jupyter recommendation conditions.
+Snacks previews and file writes across rendering toggles, EditorConfig
+indentation inheritance, Markdown multiline source reveal, Markdown and MDX
+formatter order, Lua language server selection, Escape handling, TeX parser
+selection, and Jupyter recommendation conditions.
+
+The Snacks image tests reuse snacks.nvim next to lazy.nvim when available.
+Otherwise the test runner installs it with the other test dependencies.
+They use temporary files and do not require a graphical terminal. A simulated
+Kitty response lets the tests check that Snacks displays the second PNG when
+`:edit` reuses the empty buffer created by `:enew`.
 
 The suite is split across feature-contract, regression, extra-validation, and
 Jupyter loading specs.  Run the command above to see the current case count;

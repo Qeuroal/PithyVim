@@ -170,12 +170,14 @@ describe("regressions", function()
 
     finally(function()
       _G.Snacks = {
+        config = { image = { formats = {} } },
         setup = function() end,
         toggle = function()
           return { map = function() end }
         end,
         image = {
           config = { enabled = false, math = { enabled = false } },
+          setup = function() end,
         },
       }
       _G.PithyVim = _G.PithyVim or require("pithyvim.util")
@@ -253,11 +255,14 @@ describe("regressions", function()
     local config_calls = 0
     local configured_opts
     local toggles = {}
+    local document = vim.api.nvim_create_buf(false, true)
+    vim.b[document].snacks_image_attached = true
     local Placement = {
       _render = function(_, extmarks)
         return extmarks
       end,
-      clean = function()
+      clean = function(buf)
+        assert.are.equal(document, buf)
         clean_calls = clean_calls + 1
       end,
     }
@@ -299,6 +304,7 @@ describe("regressions", function()
 
     finally(function()
       _G.Snacks = {
+        config = { image = { formats = {} } },
         setup = function(opts)
           config_calls = config_calls + 1
           configured_opts = vim.deepcopy(opts)
@@ -313,7 +319,10 @@ describe("regressions", function()
         image = {
           config = { enabled = false, math = { enabled = false }, doc = { enabled = false } },
           doc = Doc,
-          setup = function() setup_calls = setup_calls + 1 end,
+          setup = function()
+            assert.same({}, Snacks.image.config.formats)
+            setup_calls = setup_calls + 1
+          end,
           placement = Placement,
         },
       }
@@ -359,6 +368,10 @@ describe("regressions", function()
         assert.are.equal(case.math, configured_opts.image.math.enabled)
       end
       assert.are.equal(5, config_calls)
+      assert.are.equal(3, setup_calls)
+      assert.are.equal(1, clean_calls)
+      assert.are.equal(1, hover_close_calls)
+      setup_calls, clean_calls, hover_close_calls = 0, 0, 0
       assert.is_false(images.get())
       assert.is_false(math.get())
 
@@ -392,6 +405,7 @@ describe("regressions", function()
       assert.is_false(Snacks.image.config.enabled)
       assert.are.equal(2, hover_close_calls)
     end, function()
+      vim.api.nvim_buf_delete(document, { force = true })
       _G.Snacks = snacks
       package.loaded["snacks.image.placement"] = placement
       package.loaded["snacks.image.inline"] = inline
@@ -452,6 +466,7 @@ describe("regressions", function()
       return Doc
     end
     _G.Snacks = {
+      config = { image = { formats = {} } },
       setup = function(opts)
         configured_opts = vim.deepcopy(opts)
       end,
