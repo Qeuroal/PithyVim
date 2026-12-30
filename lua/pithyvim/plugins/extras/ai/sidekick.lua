@@ -1,3 +1,33 @@
+--{{{> Qeuroal
+local function tmux_positions()
+  local positions = {}
+  local format = "#{pane_id} #{window_index}.#{pane_index} #{session_name}"
+  local ok, process = pcall(vim.system, { "tmux", "list-panes", "-a", "-F", format }, { text = true })
+  if not ok then return positions end
+  local result = process:wait(300)
+  if result.code ~= 0 then return positions end
+  for line in vim.gsplit(result.stdout or "", "\n", { plain = true }) do
+    local id, position, name = line:match "^(%%%d+) (%d+%.%d+) (.+)$"
+    if id then positions[id .. " " .. name] = position end
+  end
+  return positions
+end
+
+local function sidekick_position(item, ctx)
+  local session = item.session
+  if not (item.external and session and session.tmux_pane_id and session.mux_session) then return end
+  ctx.meta.positions = ctx.meta.positions or tmux_positions()
+  local name = session.mux_session
+  local position = ctx.meta.positions[session.tmux_pane_id .. " " .. name]
+  if not position then return end
+
+  -- Sidekick formats [backend:session]. Only override the picker copy, never the attached session.
+  local target = name .. ":" .. position
+  item.session = setmetatable({ mux_session = target }, { __index = session })
+  item.text = item.text .. " tmux:" .. target
+end
+--<}}}
+
 return {
   desc = "Next edit suggestions with the Copilot LSP server",
 
@@ -161,6 +191,30 @@ return {
     optional = true,
     opts = {
       picker = {
+        --{{{> Qeuroal
+        sources = {
+          select = {
+            kinds = {
+              sidekick_cli = {
+                layout = { preset = "vscode" },
+                transform = sidekick_position,
+                filter = {
+                  transform = function(_, filter)
+                    -- Snacks otherwise treats the tmux session name as a search field.
+                    local pattern = filter.pattern
+                    if pattern:match "^[%w_%-]+:%d+%.%d+$" or pattern:match "^tmux:[%w_%-]+:%d+%.%d+$" then
+                      filter.pattern = "text:'" .. pattern .. "'"
+                    end
+                  end,
+                },
+              },
+              sidekick_prompt = {
+                layout = { preset = "vscode" },
+              },
+            },
+          },
+        },
+        --<}}}
         actions = {
           sidekick_send = function(...)
             return require("sidekick.cli.picker.snacks").send(...)

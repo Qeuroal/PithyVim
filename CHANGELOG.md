@@ -54,6 +54,7 @@
 - 增加 Visual 模式 `<leader>h` 字面文本高亮, 正确读取当前选区, 支持反向, 整行, 块选择及多字节字符, 高亮后返回 Normal 模式.
 - 增加 Normal 模式 `<leader>H`, 清除当前窗口的匹配高亮并隐藏搜索高亮, 保留搜索内容. 使用现有 `map` 注册, 开启 Harpoon2 extra 时优先保留其同名快捷键.
 - Sidekick extra 默认关闭 Esc 清除编辑建议, 改用 Normal 模式的 `<leader>C` 清除当前建议.
+- Snacks Picker 的 Sidekick 会话列表显示外部窗格位置, 例如 `[tmux:src:2.1]`. 支持搜索 `src:2.1` 或 `tmux:src:2.1`.
 - 默认将 `jumpoptions` 设为 `view,stack`, 保留跳转前的窗口视图并采用栈式跳转历史.
 - 分屏方向交由 Neovim 默认选项或用户配置决定.
 

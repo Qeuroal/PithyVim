@@ -420,6 +420,12 @@ is disabled by default.
 When Sidekick reports `Completions limit reached`, PithyVim disables Sidekick
 NES and shows a single warning instead of repeatedly reporting the same error.
 
+The Snacks Picker session list (`<leader>as` or the `<leader>aa` selection
+prompt) labels external tmux panes as [tmux:session:window.pane].
+For example, [tmux:src:2.1] means window 2, pane 1 in session src.
+Search for `src:2.1` or `tmux:src:2.1` to find that pane. If the position
+is unavailable, the original Sidekick label remains.
+
 
 MARKDOWN AND NOTEBOOKS                              *PithyVim-markdown*
 
